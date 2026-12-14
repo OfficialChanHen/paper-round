@@ -22,7 +22,7 @@ export type IconKind =
   | "note"
   | "grid-nine"
   | "depth"
-  | "eight-boards"
+  | "ladder"
   | "brackets"
   | "sun-moon"
   | "flag"
@@ -152,16 +152,16 @@ export const games: Game[] = [
     lastVerified: verified,
   },
   {
-    slug: "octordle",
-    name: "Octordle",
-    publisher: "Merriam-Webster",
-    url: "https://www.merriam-webster.com/games/octordle/",
+    slug: "poople",
+    name: "Poople",
+    publisher: "Poople",
+    url: "https://poople.io/",
     category: "words",
-    description: "Eight five-letter words at once, with thirteen guesses to crack them all.",
-    playMinutes: 8,
+    description: "Turn a four-letter word into POOP, changing one letter at a time, in as few steps as you can.",
+    playMinutes: 3,
     requiresAccount: false,
     freeTier: true,
-    icon: "eight-boards",
+    icon: "ladder",
     lastVerified: verified,
   },
   {

@@ -141,8 +141,12 @@ const shapes: Record<IconKind, ReactNode> = {
       <path d="M16 12 V27 M11 22 L16 27 L21 22" strokeWidth={3} />
     </>
   ),
-  "eight-boards": [4, 13, 22].flatMap((y) =>
-    [4, 13, 22].filter((x) => !(x === 13 && y === 13)).map((x) => square(x, y, 6, x === 4 && y === 4)),
+  ladder: (
+    <>
+      <path d="M9 3 V29 M23 3 V29" strokeWidth={2.5} />
+      <path d="M9 9 H23 M9 16 H23 M9 23 H23" />
+      <circle cx={16} cy={23} r={2.5} fill="currentColor" stroke="none" />
+    </>
   ),
   brackets: (
     <>
