@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHeading } from "@/components/PageHeading";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "Why Paper Round exists and how the game list is chosen.",
+};
+
+export default function AboutPage() {
+  return (
+    <div className="prose-page">
+      <PageHeading>About</PageHeading>
+      <p className="mt-6 text-lg">
+        Paper Round is a morning stop for the daily puzzle games people play in a browser. It
+        gathers the popular ones on one page so you can work through them without hunting for
+        bookmarks.
+      </p>
+
+      <h2>How it works</h2>
+      <p>
+        Every game opens on its official site in a new tab. Paper Round doesn&rsquo;t host, copy or
+        embed any game, and it never loads anything from the publishers&rsquo; sites.
+      </p>
+
+      <h2>How games are chosen</h2>
+      <p>
+        The list favors widely played games that are free to play every day. Games that need a
+        sign-in or a subscription for full play are marked on their card. Each link is checked by
+        hand, and the descriptions are written here, not copied from the publishers.
+      </p>
+
+      <h2>Who runs it</h2>
+      <p>
+        It&rsquo;s a non-commercial side project with no ads, sponsors or accounts. The source is on{" "}
+        <a href="https://github.com/OfficialChanHen/paper-round" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        . See the <Link href="/terms">terms and disclaimer</Link> and the{" "}
+        <Link href="/privacy">privacy notes</Link>.
+      </p>
+    </div>
+  );
+}

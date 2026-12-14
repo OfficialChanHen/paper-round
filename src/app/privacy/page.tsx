@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { PageHeading } from "@/components/PageHeading";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Paper Round stores and what it doesn't.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className="prose-page">
+      <PageHeading>Privacy</PageHeading>
+      <p className="mt-6 text-lg">
+        Paper Round collects nothing about you. There are no accounts, cookies, analytics, ads or
+        tracking scripts.
+      </p>
+
+      <h2>What&rsquo;s stored on your device</h2>
+      <p>
+        Features that remember your choices, such as which games you&rsquo;ve played today and
+        your favorites, save them in your browser&rsquo;s local storage. That data stays on your
+        device and is never sent to a server. Clearing your browser data for this site removes it.
+      </p>
+
+      <h2>Hosting</h2>
+      <p>
+        The site is hosted on Vercel, which processes standard request data such as IP addresses to
+        serve pages and protect against abuse. Paper Round doesn&rsquo;t receive or keep that data.
+      </p>
+
+      <h2>Game sites</h2>
+      <p>
+        When you open a game, you leave Paper Round. The game&rsquo;s publisher has its own privacy
+        policy, which applies there.
+      </p>
+
+      <p className="mt-10 text-sm text-ink-soft">Last updated 14 December 2026.</p>
+    </div>
+  );
+}
