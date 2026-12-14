@@ -5,7 +5,7 @@ A static directory of daily web games. Every game links out to its official site
 ## Milestones
 - [x] 0. Auth checks, repo, scaffold, first Vercel production deploy (stop for review)
 - [x] 1. Tier 1: typed game list in `src/data/games.ts` (verified links), card grid, footer disclaimer, about/privacy/terms pages, a11y and meta baseline (favicon, OG, sitemap, robots), README
-- [ ] 2. Tier 2: played-today (localStorage, resets at local midnight) with progress, favorites pinned first, category filter and search, Surprise me, GSAP motion with reduced-motion handling, light/dark from system
+- [x] 2. Tier 2: played-today (localStorage, resets at local midnight) with progress, favorites pinned first, category filter and search, Surprise me, GSAP motion with reduced-motion handling, light/dark from system
 - [ ] 3. Tier 3: lazy R3F hero with static fallback, custom OG image, polish (empty states, 404), grow list toward 20
 - [ ] 4. Final checks: build/lint/typecheck, grep for iframes, external fetches and logos, keyboard and contrast pass, final report
 
@@ -20,3 +20,8 @@ A static directory of daily web games. Every game links out to its official site
 - **Design:** delivery-morning palette (newsprint white, navy ink, cobalt, marigold reserved for hover and primary actions), Big Shoulders for display and Atkinson Hyperlegible Next for body. Cards are grouped by category to keep the page in four chunks. The Play buttons are outlined so twenty of them don't flood the page with the accent.
 - **CSP:** a static policy with `'unsafe-inline'` scripts (no nonces), so every page stays prerendered.
 - **Known gap:** next/font has no metric overrides for either font, so the font swap may cause a small layout shift.
+- **State:** played games and favorites live in one localStorage key, read through `useSyncExternalStore`. The pure logic (midnight reset, toggles, tolerant parsing) is in `src/lib/daily-state.ts` with Vitest tests, and search parsing is in `src/lib/search.ts`. A timer plus a visibility re-check clears "played" at local midnight. If storage is blocked, it falls back to memory.
+- **Played check-off is manual.** Opening a game doesn't mean finishing it, so Play doesn't tick anything.
+- **Surprise me** picks from all unplayed games, ignoring the current filter, and doesn't mark the game played.
+- **Motion:** GSAP and Flip are loaded lazily after hydration and used for one entrance stagger, a check-mark stamp when a game is marked played, and Flip when a card moves to or from Favorites. Cards are hidden only while GSAP loads (with a 2s CSS fallback and a noscript override), and never under reduced motion.
+- **@types/node bumped to 24** to match the Node 24 runtime and satisfy Vitest 5's peer range.
