@@ -33,6 +33,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bigShoulders.variable} ${atkinson.variable} antialiased`}>
+      <head>
+        <noscript>
+          <style>{`[data-enter]{opacity:1!important;animation:none!important}`}</style>
+        </noscript>
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

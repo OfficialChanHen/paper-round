@@ -6,6 +6,7 @@
   --ink: #13203a;
   --ink-soft: #4a5670;
   --rule: #c9d1de;
+  --control: #7a859b;
   --cobalt: #1f5fd1;
   --cobalt-wash: #e3ebfb;
   --sunrise: #ffb400;
@@ -22,6 +23,7 @@
     --ink: #eaf0f8;
     --ink-soft: #a9b6cc;
     --rule: #2c3a56;
+    --control: #6b7a96;
     --cobalt: #8fb2ff;
     --cobalt-wash: #1f3158;
     --caution: #ffd08a;
@@ -35,6 +37,7 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);
+  --color-control: var(--control);
   --color-cobalt: var(--cobalt);
   --color-cobalt-wash: var(--cobalt-wash);
   --color-sunrise: var(--sunrise);
@@ -55,6 +58,20 @@ body {
   color: var(--ink);
   font-family: var(--font-atkinson), system-ui, sans-serif;
   line-height: 1.5;
+}
+
+/* Cards start hidden only while GSAP is loading; the fallback reveals them if it never arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-board="pending"] [data-enter] {
+    opacity: 0;
+    animation: reveal 0s 2s forwards;
+  }
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+  }
 }
 
 :focus-visible {
