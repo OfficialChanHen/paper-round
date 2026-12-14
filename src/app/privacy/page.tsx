@@ -28,6 +28,12 @@ export default function PrivacyPage() {
         serve pages and protect against abuse. Paper Round doesn&rsquo;t receive or keep that data.
       </p>
 
+      <h2>Contact details on this site</h2>
+      <p>
+        The creator&rsquo;s email address is shown publicly on this site so you can get in touch.
+        There is no contact form, and if you send an email, it is only used to reply.
+      </p>
+
       <h2>Game sites</h2>
       <p>
         When you open a game, you leave Paper Round. The game&rsquo;s publisher has its own privacy

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
+import { creator } from "@/data/creator";
 
 export const metadata: Metadata = {
   title: "About",
@@ -32,13 +33,40 @@ export default function AboutPage() {
 
       <h2>Who runs it</h2>
       <p>
-        It&rsquo;s a non-commercial side project with no ads, sponsors or accounts. The source is on{" "}
+        Paper Round is made by {creator.name} as a non-commercial side project with no ads,
+        sponsors or accounts. The source is on{" "}
         <a href="https://github.com/OfficialChanHen/paper-round" target="_blank" rel="noopener noreferrer">
           GitHub
         </a>
         . See the <Link href="/terms">terms and disclaimer</Link> and the{" "}
         <Link href="/privacy">privacy notes</Link>.
       </p>
+
+      <h2>Get in touch</h2>
+      <p>
+        Email <span className="font-bold select-all">{creator.email}</span> to suggest a game or
+        report a broken link.
+      </p>
+      <ul className="not-prose mt-4 flex flex-wrap gap-3" role="list">
+        <li>
+          <a href={`mailto:${creator.email}`} className="creator-button">
+            Email
+          </a>
+        </li>
+        {creator.links.map((link) => (
+          <li key={link.href}>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${link.label} (opens in new tab)`}
+              className="creator-button"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -96,3 +96,31 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.prose-page ul.not-prose {
+  list-style: none;
+  padding-left: 0;
+}
+
+.prose-page .not-prose li + li {
+  margin-top: 0;
+}
+
+.prose-page a.creator-button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 9999px;
+  padding: 0 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.prose-page a.creator-button:hover {
+  background: var(--sunrise);
+  border-color: var(--sunrise);
+  color: var(--on-sunrise);
+}
