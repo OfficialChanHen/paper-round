@@ -88,7 +88,7 @@ function Roll({ position, scale, phase, side, cap, settled }: RollProps) {
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime + phase;
     energy.current += ((settled ? 0 : 1) - energy.current) * Math.min(1, delta * 1.5);
-    if (paper.current) paper.current.rotation.y += delta * 0.35 * energy.current;
+    if (paper.current) paper.current.rotation.y -= delta * 0.35 * energy.current;
     if (group.current) {
       group.current.position.y = position[1] + Math.sin(t * 0.9) * 0.08 * energy.current;
       group.current.rotation.x = 0.35 + Math.sin(t * 0.6) * 0.06 * energy.current;
