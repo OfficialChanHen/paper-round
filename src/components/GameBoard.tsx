@@ -24,6 +24,8 @@ export function GameBoard() {
   const [filter, setFilter] = useState<Filter>("all");
   const [entered, setEntered] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const stampRef = useRef<HTMLParagraphElement>(null);
+  const wasDone = useRef<boolean | null>(null);
   const pendingFlip = useRef<FlipState | null>(null);
 
   const played = new Set(saved?.played ?? []);
@@ -100,11 +102,35 @@ export function GameBoard() {
 
   const playedCount = played.size;
   const allDone = saved !== null && unplayed.length === 0;
+  const hydrated = saved !== null;
+
+  // Celebrate only a round finished in this visit, not one restored from storage.
+  useEffect(() => {
+    const was = wasDone.current;
+    wasDone.current = hydrated ? allDone : null;
+    if (was !== false || !allDone || prefersReducedMotion()) return;
+    loadMotion().then(({ gsap }) => {
+      gsap.fromTo(
+        stampRef.current,
+        { scale: 2.2, rotate: -18, opacity: 0 },
+        { scale: 1, rotate: -6, opacity: 1, duration: 0.35, ease: "back.out(1.8)" },
+      );
+    });
+  }, [allDone, hydrated]);
 
   return (
     <div data-board={entered ? "ready" : "pending"}>
       <div className="flex flex-col gap-6 pb-10 sm:flex-row sm:items-end sm:justify-between">
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
+          {allDone && (
+            <p
+              ref={stampRef}
+              aria-hidden="true"
+              className="mb-3 inline-block -rotate-6 rounded-md border-4 border-cobalt px-4 py-1 font-display text-3xl font-black text-cobalt"
+            >
+              Round complete
+            </p>
+          )}
           <p className="text-lg text-ink-soft" aria-live="polite">
             {allDone
               ? `All ${games.length} played today. New puzzles after midnight.`
@@ -171,7 +197,7 @@ export function GameBoard() {
               type="button"
               aria-pressed={filter === option.id}
               onClick={() => setFilter(option.id)}
-              className="min-h-11 rounded-full border-2 border-control px-4 font-bold text-ink-soft hover:border-ink hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="min-h-11 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
               {option.label}
             </button>
