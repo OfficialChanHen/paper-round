@@ -21,7 +21,16 @@ export type IconKind =
   | "film"
   | "note"
   | "grid-nine"
-  | "depth";
+  | "depth"
+  | "eight-boards"
+  | "brackets"
+  | "sun-moon"
+  | "flag"
+  | "clock-pin"
+  | "hook"
+  | "camera"
+  | "ball"
+  | "deduction-grid";
 
 export interface Game {
   slug: string;
@@ -143,6 +152,32 @@ export const games: Game[] = [
     lastVerified: verified,
   },
   {
+    slug: "octordle",
+    name: "Octordle",
+    publisher: "Merriam-Webster",
+    url: "https://www.merriam-webster.com/games/octordle/",
+    category: "words",
+    description: "Eight five-letter words at once, with thirteen guesses to crack them all.",
+    playMinutes: 8,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "eight-boards",
+    lastVerified: verified,
+  },
+  {
+    slug: "bracket-city",
+    name: "Bracket City",
+    publisher: "The Atlantic",
+    url: "https://www.theatlantic.com/games/bracket-city/",
+    category: "words",
+    description: "Solve clues nested inside clues until a sentence about this day in history appears.",
+    playMinutes: 8,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "brackets",
+    lastVerified: verified,
+  },
+  {
     slug: "nerdle",
     name: "Nerdle",
     publisher: "Nerdlegame",
@@ -221,6 +256,32 @@ export const games: Game[] = [
     lastVerified: verified,
   },
   {
+    slug: "tango",
+    name: "Tango",
+    publisher: "LinkedIn",
+    url: "https://www.linkedin.com/games/tango",
+    category: "logic",
+    description: "Fill the grid with suns and moons, balanced in every row and column.",
+    playMinutes: 3,
+    requiresAccount: true,
+    freeTier: true,
+    icon: "sun-moon",
+    lastVerified: verified,
+  },
+  {
+    slug: "murdle",
+    name: "Murdle",
+    publisher: "G. T. Karber",
+    url: "https://murdle.com/",
+    category: "logic",
+    description: "A daily murder mystery. Cross off suspects, weapons and rooms until one story fits.",
+    playMinutes: 5,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "deduction-grid",
+    lastVerified: verified,
+  },
+  {
     slug: "worldle",
     name: "Worldle",
     publisher: "Teuteuf",
@@ -273,6 +334,32 @@ export const games: Game[] = [
     lastVerified: verified,
   },
   {
+    slug: "flagle",
+    name: "Flagle",
+    publisher: "Flagle",
+    url: "https://www.flagle.io/",
+    category: "geography",
+    description: "Name the country from its flag in six tries, then try bonus rounds on shape and capital.",
+    playMinutes: 3,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "flag",
+    lastVerified: verified,
+  },
+  {
+    slug: "timeguessr",
+    name: "TimeGuessr",
+    publisher: "TimeGuessr",
+    url: "https://timeguessr.com/",
+    category: "geography",
+    description: "Place five historic photos on the map and guess the year each one was taken.",
+    playMinutes: 6,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "clock-pin",
+    lastVerified: verified,
+  },
+  {
     slug: "krillion",
     name: "Krillion",
     publisher: "Krillion",
@@ -322,6 +409,45 @@ export const games: Game[] = [
     requiresAccount: false,
     freeTier: true,
     icon: "grid-nine",
+    lastVerified: verified,
+  },
+  {
+    slug: "catfishing",
+    name: "Catfishing",
+    publisher: "Catfishing",
+    url: "https://catfishing.net/",
+    category: "trivia",
+    description: "Guess the Wikipedia article from nothing but the list of categories it sits in.",
+    playMinutes: 5,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "hook",
+    lastVerified: verified,
+  },
+  {
+    slug: "chronophoto",
+    name: "Chronophoto",
+    publisher: "Chronophoto",
+    url: "https://www.chronophoto.app/",
+    category: "trivia",
+    description: "Five photographs a day. Guess the year each was taken, scored by how close you get.",
+    playMinutes: 3,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "camera",
+    lastVerified: verified,
+  },
+  {
+    slug: "poeltl",
+    name: "Poeltl",
+    publisher: "NBPA",
+    url: "https://poeltl.nbpa.com/",
+    category: "trivia",
+    description: "Find the mystery NBA player in eight guesses using team, position, height and age hints.",
+    playMinutes: 4,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "ball",
     lastVerified: verified,
   },
 ];

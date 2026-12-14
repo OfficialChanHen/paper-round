@@ -141,6 +141,67 @@ const shapes: Record<IconKind, ReactNode> = {
       <path d="M16 12 V27 M11 22 L16 27 L21 22" strokeWidth={3} />
     </>
   ),
+  "eight-boards": [4, 13, 22].flatMap((y) =>
+    [4, 13, 22].filter((x) => !(x === 13 && y === 13)).map((x) => square(x, y, 6, x === 4 && y === 4)),
+  ),
+  brackets: (
+    <>
+      <path d="M9 5 C5 5 5 9 5 16 C5 23 5 27 9 27" />
+      <path d="M23 5 C27 5 27 9 27 16 C27 23 27 27 23 27" />
+      <path d="M13 10 C11 10 11 13 11 16 C11 19 11 22 13 22 M19 10 C21 10 21 13 21 16 C21 19 21 22 19 22" />
+      <circle cx={16} cy={16} r={1.8} fill="currentColor" stroke="none" />
+    </>
+  ),
+  "sun-moon": (
+    <>
+      <circle cx={10} cy={10} r={4} fill="currentColor" stroke="none" />
+      <path d="M10 2 v1.5 M10 16.5 v1.5 M2 10 h1.5 M16.5 10 h1.5" />
+      <path d="M26 18 a6 6 0 1 0 0 9 a5 5 0 0 1 0 -9 z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M7 28 V4" strokeWidth={2.5} />
+      <path d="M7 5 H25 L21 11 L25 17 H7 Z" fill="currentColor" />
+    </>
+  ),
+  "clock-pin": (
+    <>
+      <circle cx={13} cy={13} r={9} />
+      <path d="M13 8 V13 L16.5 15" />
+      <path d="M24 30 C24 30 19 24 19 21 a5 5 0 0 1 10 0 c0 3 -5 9 -5 9 z" fill="currentColor" />
+    </>
+  ),
+  hook: (
+    <>
+      <path d="M18 3 V20 a6 6 0 0 1 -12 0 v-3" strokeWidth={2.5} />
+      <path d="M6 17 L3 20" />
+      <circle cx={18} cy={3.5} r={1.5} fill="currentColor" stroke="none" />
+      <path d="M24 26 h5 M22 21 h7" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 11 a2 2 0 0 1 2 -2 h4 l2 -3 h8 l2 3 h4 a2 2 0 0 1 2 2 v13 a2 2 0 0 1 -2 2 H6 a2 2 0 0 1 -2 -2 Z" />
+      <circle cx={16} cy={17} r={5} />
+      <circle cx={16} cy={17} r={1.8} fill="currentColor" stroke="none" />
+    </>
+  ),
+  "deduction-grid": (
+    <>
+      <rect x={4} y={4} width={24} height={24} rx={2} />
+      <path d="M12 4 v24 M20 4 v24 M4 12 h24 M4 20 h24" />
+      <path d="M6 6 l4 4 M10 6 l-4 4 M22 14 l4 4 M26 14 l-4 4 M14 22 l4 4 M18 22 l-4 4" />
+      <path d="M13 16 l2 2 l4 -4" strokeWidth={2.5} />
+    </>
+  ),
+  ball: (
+    <>
+      <circle cx={16} cy={16} r={11} />
+      <path d="M5 16 h22 M16 5 v22" />
+      <path d="M8.5 8 c4 4 4 12 0 16 M23.5 8 c-4 4 -4 12 0 16" />
+    </>
+  ),
 };
 
 export function GameIcon({ kind, className }: { kind: IconKind; className?: string }) {
