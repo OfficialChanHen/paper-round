@@ -1,0 +1,11 @@
+import type { MetadataRoute } from "next";
+import { site } from "@/data/site";
+
+const updated = new Date("2026-12-14");
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return ["", "/about", "/privacy", "/terms"].map((path) => ({
+    url: `${site.url}${path}`,
+    lastModified: updated,
+  }));
+}
