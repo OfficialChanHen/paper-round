@@ -34,3 +34,14 @@ A static directory of daily web games. Every game links out to its official site
 - **Appearance setting:** the header gear leads to `/settings` (System, Light, Dark). The choice is saved in localStorage and applied as `data-theme` on `<html>` by a tiny inline script in `<head>` before first paint, so there's no flash. Tokens use CSS `light-dark()`, so both themes come from one token list and the attribute only sets `color-scheme`. The boot script sits in `theme-boot.ts`, separate from the React hook, so the server layout can import it.
 - **Tier 4 results (2026-12-14):** lint, typecheck, 19 unit tests and the build all pass. The 29-check browser suite passes locally and in production. axe-core (WCAG 2.2 AA plus best practices) is clean on all 6 pages in light and dark at 390px and 1280px. The keyboard pass shows a logical tab order with visible focus everywhere. All 30 token contrast pairs meet AA. Lighthouse mobile on production scores 100 in every category (LCP 0.9s, TBT 10ms, CLS 0.007), so the font-fallback shift risk is negligible. Greps found no iframes, no fetches and no third-party logos. Removed the deprecated `interest-cohort` from Permissions-Policy, which logged a warning on every page.
 - **Known, accepted:** R3F 9.8 creates a `THREE.Clock` internally, and three r187 logs a deprecation warning for it. This is harmless and goes away when R3F updates.
+- **Post-launch batch (visual 1-6, features 1, 3, 5, 8):**
+  - Played cards get a "read" paper tone and a folded corner, sized to fit inside the card padding so it never covers the Play button.
+  - Sections carry newspaper letters (A-D) and their own tile screen (dots, hatch, grid, rings).
+  - The hero's halftone sun rises with progress, and the 3D papers ease to a stop when the round is complete.
+  - The empty and all-hidden states reuse the paper art.
+  - Checkboxes and radios are custom-drawn (`.check`, `.radio`) so they match in dark mode.
+  - The compact list layout is a Settings choice, not a toolbar control (Hick's law: a set-once preference).
+  - The "Finished X?" prompt appears only after the page was actually hidden following a Play or Surprise click, then visible again.
+  - Search and category live in the URL (`?cat=&q=`) through `useSyncExternalStore` over `location.search` with `replaceState`, so pages stay static. Parsing is in the tested `url-state.ts`.
+  - Hidden games and the layout share the one localStorage key. `roundProgress` excludes hidden games from the total.
+  - "Suggest a game" is a GitHub issue form (`.github/ISSUE_TEMPLATE/suggest-a-game.yml`), linked from About and the no-results state.

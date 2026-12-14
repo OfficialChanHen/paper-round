@@ -6,14 +6,14 @@ Paper Round is a morning stop for the daily puzzle games people play in a browse
 
 ## How to use it
 
-- **Browse.** Games are grouped into words, logic and numbers, geography, and trivia and media. Each card says roughly how long the game takes and whether it needs a sign-in or subscription.
-- **Play.** Every Play button opens the game on its official site in a new tab. Nothing is hosted or embedded here.
-- **Check off.** Tick "Played" on a card when you finish a game. The bar at the top counts your progress, and the list clears itself at your local midnight.
+- **Browse.** Games are grouped into sections: trivia and media, words, logic and numbers, and geography. Each card says roughly how long the game takes and whether it needs a sign-in or subscription.
+- **Play.** Every Play button opens the game on its official site in a new tab. Nothing is hosted or embedded here. When you come back, Paper Round asks whether you finished, so you can tick it off in one tap.
+- **Check off.** Tick "Played" on a card when you finish a game. The bar at the top counts your progress, the sun behind the papers rises as you go, and the list clears itself at your local midnight.
 - **Favorites.** Tap the star on a card to pin it to a Favorites section at the top.
-- **Search and filter.** Type in the search box (press `/` to jump to it) or pick a category to narrow the list.
+- **Search and filter.** Type in the search box (press `/` to jump to it) or pick a category. The address bar keeps your filter, so you can bookmark a view like `?cat=words`.
 - **Surprise me.** Opens a random game you haven't played today.
-
-- **Appearance.** The gear in the header opens Settings, where you can pick Light, Dark or System (follow your device).
+- **Settings.** The gear in the header lets you pick light, dark or system appearance, switch to a compact one-line list, and hide games you never play.
+- **Suggest a game.** Missing one? [Suggest it on GitHub](https://github.com/OfficialChanHen/paper-round/issues/new?template=suggest-a-game.yml).
 
 Animations switch off if you've asked your device to reduce motion.
 
@@ -23,7 +23,7 @@ Paper Round is an independent directory. It is not affiliated with or endorsed b
 
 ## Privacy
 
-There are no accounts, cookies, analytics or trackers. Your played games, favorites and appearance setting stay in your browser's local storage and is never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
+There are no accounts, cookies, analytics or trackers. Your played games, favorites, hidden games and display settings stay in your browser's local storage and is never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
 
 ## License
 
