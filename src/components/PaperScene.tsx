@@ -76,18 +76,22 @@ interface RollProps {
   phase: number;
   side: THREE.Texture;
   cap: THREE.Texture;
+  settled: boolean;
 }
 
-function Roll({ position, scale, phase, side, cap }: RollProps) {
+// When the round is done the papers ease to a stop, like a finished delivery.
+function Roll({ position, scale, phase, side, cap, settled }: RollProps) {
   const group = useRef<THREE.Group>(null);
   const paper = useRef<THREE.Mesh>(null);
+  const energy = useRef(1);
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime + phase;
-    if (paper.current) paper.current.rotation.y += delta * 0.35;
+    energy.current += ((settled ? 0 : 1) - energy.current) * Math.min(1, delta * 1.5);
+    if (paper.current) paper.current.rotation.y += delta * 0.35 * energy.current;
     if (group.current) {
-      group.current.position.y = position[1] + Math.sin(t * 0.9) * 0.08;
-      group.current.rotation.x = 0.35 + Math.sin(t * 0.6) * 0.06;
+      group.current.position.y = position[1] + Math.sin(t * 0.9) * 0.08 * energy.current;
+      group.current.rotation.x = 0.35 + Math.sin(t * 0.6) * 0.06 * energy.current;
     }
   });
 
@@ -107,19 +111,25 @@ function Roll({ position, scale, phase, side, cap }: RollProps) {
   );
 }
 
-function Rolls() {
+function Rolls({ settled }: { settled: boolean }) {
   const side = useMemo(() => newsprintTexture(), []);
   const cap = useMemo(() => spiralTexture(), []);
   return (
     <>
-      <Roll position={[0.1, 0, 0]} scale={1} phase={0} side={side} cap={cap} />
-      <Roll position={[-1.25, 1.2, -2]} scale={0.55} phase={1.7} side={side} cap={cap} />
-      <Roll position={[1.35, -1.3, -1.6]} scale={0.5} phase={3.1} side={side} cap={cap} />
+      <Roll position={[0.1, 0, 0]} scale={1} phase={0} side={side} cap={cap} settled={settled} />
+      <Roll position={[-1.25, 1.2, -2]} scale={0.55} phase={1.7} side={side} cap={cap} settled={settled} />
+      <Roll position={[1.35, -1.3, -1.6]} scale={0.5} phase={3.1} side={side} cap={cap} settled={settled} />
     </>
   );
 }
 
-export default function PaperScene({ active, onReady }: { active: boolean; onReady: () => void }) {
+interface PaperSceneProps {
+  active: boolean;
+  settled: boolean;
+  onReady: () => void;
+}
+
+export default function PaperScene({ active, settled, onReady }: PaperSceneProps) {
   return (
     <Canvas
       flat
@@ -132,7 +142,7 @@ export default function PaperScene({ active, onReady }: { active: boolean; onRea
       <ambientLight intensity={1.1} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff3d6" />
       <directionalLight position={[-4, -2, 2]} intensity={0.6} color="#8fb2ff" />
-      <Rolls />
+      <Rolls settled={settled} />
     </Canvas>
   );
 }

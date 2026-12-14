@@ -1,8 +1,13 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { RolledPaper } from "@/components/RolledPaper";
+import { games } from "@/data/games";
+import { roundProgress } from "@/lib/daily-state";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useDailyState } from "@/lib/store";
+
+const slugs = games.map((game) => game.slug);
 
 const PaperScene = lazy(() => import("@/components/PaperScene"));
 
@@ -19,6 +24,9 @@ export function HeroArt({ className = "" }: { className?: string }) {
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
+  const saved = useDailyState();
+  const progress = saved ? roundProgress(saved, slugs) : null;
+  const risen = progress && progress.total ? progress.played / progress.total : 0;
 
   useEffect(() => {
     if (prefersReducedMotion() || !supportsWebGL()) return;
@@ -38,7 +46,7 @@ export function HeroArt({ className = "" }: { className?: string }) {
 
   return (
     <div ref={box} aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
-      <div className="halftone-sun absolute inset-[4%]" />
+      <div className="halftone-sun absolute inset-[4%]" style={{ "--progress": risen } as CSSProperties} />
       <div
         className={`absolute inset-0 grid place-items-center transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
       >
@@ -49,7 +57,7 @@ export function HeroArt({ className = "" }: { className?: string }) {
       {load && (
         <div className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}>
           <Suspense fallback={null}>
-            <PaperScene active={visible} onReady={() => setReady(true)} />
+            <PaperScene active={visible} settled={progress?.done ?? false} onReady={() => setReady(true)} />
           </Suspense>
         </div>
       )}

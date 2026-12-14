@@ -1,51 +1,68 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GameCard } from "@/components/GameCard";
-import { categories, games, type Category, type Game } from "@/data/games";
-import { toggleFavorite, togglePlayed } from "@/lib/daily-state";
+import { GameRow } from "@/components/GameRow";
+import { PaperArt } from "@/components/PaperArt";
+import { PlayPrompt } from "@/components/PlayPrompt";
+import { categories, games, type Game, type Pattern } from "@/data/games";
+import { site } from "@/data/site";
+import { roundProgress, toggleFavorite, togglePlayed } from "@/lib/daily-state";
 import { loadMotion, motionIfReady, prefersReducedMotion, type FlipState } from "@/lib/motion";
 import { matchesQuery } from "@/lib/search";
 import { updateState, useDailyState } from "@/lib/store";
-
-type Filter = Category | "all";
+import { setUrlFilters, useUrlFilters } from "@/lib/url-filters";
 
 const labelOf = new Map(categories.map((c) => [c.id, c.label]));
+const patternOf = new Map(categories.map((c) => [c.id, c.pattern]));
+const slugs = games.map((game) => game.slug);
+const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
 interface Section {
   id: string;
   title: string;
+  letter?: string;
   games: Game[];
 }
 
 export function GameBoard() {
   const saved = useDailyState();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const filters = useUrlFilters();
   const [entered, setEntered] = useState(false);
+  const [promptSlug, setPromptSlug] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const stampRef = useRef<HTMLParagraphElement>(null);
   const wasDone = useRef<boolean | null>(null);
   const pendingFlip = useRef<FlipState | null>(null);
+  const pendingPlay = useRef<string | null>(null);
+  const leftPage = useRef(false);
 
   const played = new Set(saved?.played ?? []);
   const favorites = new Set(saved?.favorites ?? []);
-  const unplayed = games.filter((game) => !played.has(game.slug));
+  const hidden = new Set(saved?.hidden ?? []);
+  const view = saved?.view ?? "cards";
+  const progress = saved ? roundProgress(saved, slugs) : null;
+  const shown = games.filter((game) => !hidden.has(game.slug));
+  const unplayed = shown.filter((game) => !played.has(game.slug));
 
-  const visible = games.filter(
+  const visible = shown.filter(
     (game) =>
-      (filter === "all" || game.category === filter) &&
-      matchesQuery({ ...game, categoryLabel: labelOf.get(game.category) ?? "" }, query),
+      (filters.cat === "all" || game.category === filters.cat) &&
+      matchesQuery({ ...game, categoryLabel: labelOf.get(game.category) ?? "" }, filters.q),
   );
   const sections: Section[] = [
     { id: "favorites", title: "Favorites", games: visible.filter((g) => favorites.has(g.slug)) },
-    ...categories.map((c) => ({
+    ...categories.map((c, i) => ({
       id: c.id,
       title: c.label,
+      letter: String.fromCharCode(65 + i),
       games: visible.filter((g) => g.category === c.id && !favorites.has(g.slug)),
     })),
   ].filter((section) => section.games.length > 0);
-  const filtering = query.trim() !== "" || filter !== "all";
+  const filtering = filters.q.trim() !== "" || filters.cat !== "all";
+  const allDone = progress?.done ?? false;
+  const promptGame = games.find((g) => g.slug === promptSlug && !played.has(g.slug));
 
   useEffect(() => {
     loadMotion()
@@ -76,6 +93,22 @@ export function GameBoard() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  // Ask "Finished?" only after the visitor actually left for the game and came back.
+  useEffect(() => {
+    function onVisibility() {
+      if (!pendingPlay.current) return;
+      if (document.visibilityState === "hidden") {
+        leftPage.current = true;
+      } else if (leftPage.current) {
+        setPromptSlug(pendingPlay.current);
+        pendingPlay.current = null;
+        leftPage.current = false;
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   useLayoutEffect(() => {
     const state = pendingFlip.current;
     const motion = motionIfReady();
@@ -84,27 +117,8 @@ export function GameBoard() {
     motion.Flip.from(state, { targets: "[data-flip-id]", duration: 0.3, ease: "power2.inOut" });
   }, [saved]);
 
-  function onToggleFavorite(slug: string) {
-    pendingFlip.current = motionIfReady()?.Flip.getState("[data-flip-id]") ?? null;
-    updateState((state) => toggleFavorite(state, slug));
-  }
-
-  function surpriseMe() {
-    const pick = unplayed[Math.floor(Math.random() * unplayed.length)];
-    window.open(pick.url, "_blank", "noopener,noreferrer");
-  }
-
-  function clearFilters() {
-    setQuery("");
-    setFilter("all");
-    searchRef.current?.focus();
-  }
-
-  const playedCount = played.size;
-  const allDone = saved !== null && unplayed.length === 0;
-  const hydrated = saved !== null;
-
   // Celebrate only a round finished in this visit, not one restored from storage.
+  const hydrated = saved !== null;
   useEffect(() => {
     const was = wasDone.current;
     wasDone.current = hydrated ? allDone : null;
@@ -117,6 +131,36 @@ export function GameBoard() {
       );
     });
   }, [allDone, hydrated]);
+
+  function onToggleFavorite(slug: string) {
+    pendingFlip.current = motionIfReady()?.Flip.getState("[data-flip-id]") ?? null;
+    updateState((state) => toggleFavorite(state, slug));
+  }
+
+  function onPlay(slug: string) {
+    pendingPlay.current = slug;
+    leftPage.current = false;
+    setPromptSlug(null);
+  }
+
+  function markPlayed(slug: string) {
+    if (!played.has(slug)) updateState((state, today) => togglePlayed(state, slug, today));
+    setPromptSlug(null);
+  }
+
+  function surpriseMe() {
+    const pick = pickRandom(unplayed);
+    onPlay(pick.slug);
+    window.open(pick.url, "_blank", "noopener,noreferrer");
+  }
+
+  function clearFilters() {
+    setUrlFilters({ cat: "all", q: "" });
+    searchRef.current?.focus();
+  }
+
+  const playedCount = progress?.played ?? 0;
+  const total = progress?.total ?? shown.length;
 
   return (
     <div data-board={entered ? "ready" : "pending"}>
@@ -133,27 +177,27 @@ export function GameBoard() {
           )}
           <p className="text-lg text-ink-soft" aria-live="polite">
             {allDone
-              ? `All ${games.length} played today. New puzzles after midnight.`
-              : `${playedCount} of ${games.length} played today`}
+              ? `All ${total} played today. New puzzles after midnight.`
+              : `${playedCount} of ${total} played today`}
           </p>
           <div
             role="progressbar"
             aria-label="Games played today"
             aria-valuemin={0}
-            aria-valuemax={games.length}
+            aria-valuemax={total}
             aria-valuenow={playedCount}
             className="mt-2 h-3 overflow-hidden rounded-full bg-cobalt-wash"
           >
             <div
               className="h-full origin-left rounded-full bg-cobalt transition-transform duration-300 ease-out motion-reduce:transition-none"
-              style={{ transform: `scaleX(${playedCount / games.length})` }}
+              style={{ transform: `scaleX(${total ? playedCount / total : 0})` }}
             />
           </div>
         </div>
         <button
           type="button"
           onClick={surpriseMe}
-          disabled={allDone}
+          disabled={unplayed.length === 0}
           className="flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-sunrise px-7 text-lg font-bold text-on-sunrise transition-[background-color,transform] duration-150 hover:bg-sunrise-press active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-soft"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -176,9 +220,9 @@ export function GameBoard() {
             ref={searchRef}
             id="game-search"
             type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => event.key === "Escape" && setQuery("")}
+            value={filters.q}
+            onChange={(event) => setUrlFilters({ ...filters, q: event.target.value })}
+            onKeyDown={(event) => event.key === "Escape" && setUrlFilters({ ...filters, q: "" })}
             placeholder="Search games"
             autoComplete="off"
             className="min-h-12 w-full rounded-full border-2 border-control bg-sheet px-5 pr-12 placeholder:text-ink-soft focus:border-cobalt"
@@ -191,18 +235,26 @@ export function GameBoard() {
           </kbd>
         </div>
         <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
-          {[{ id: "all" as const, label: "All" }, ...categories].map((option) => (
+          {[{ id: "all", label: "All" }, ...categories].map((option) => (
             <button
               key={option.id}
               type="button"
-              aria-pressed={filter === option.id}
-              onClick={() => setFilter(option.id)}
+              aria-pressed={filters.cat === option.id}
+              onClick={() => setUrlFilters({ ...filters, cat: option.id })}
               className="min-h-11 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
               {option.label}
             </button>
           ))}
         </div>
+        {hidden.size > 0 && (
+          <p className="text-sm text-ink-soft lg:ml-auto">
+            {hidden.size} hidden.{" "}
+            <Link href="/settings" className="underline underline-offset-4 hover:text-ink">
+              Manage in Settings
+            </Link>
+          </p>
+        )}
       </div>
 
       <p className="sr-only" aria-live="polite">
@@ -210,16 +262,42 @@ export function GameBoard() {
       </p>
 
       {sections.length === 0 && (
-        <div className="py-16">
-          <p className="font-display text-4xl font-extrabold">No games match</p>
-          <p className="mt-2 text-ink-soft">Try a different word or category.</p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="mt-6 min-h-12 rounded-full border-2 border-ink px-6 font-bold hover:border-sunrise hover:bg-sunrise hover:text-on-sunrise"
-          >
-            Clear search and filters
-          </button>
+        <div className="flex flex-col-reverse items-start gap-6 py-16 sm:flex-row sm:items-center sm:justify-between">
+          {shown.length === 0 ? (
+            <div>
+              <p className="font-display text-4xl font-extrabold">Every game is hidden</p>
+              <Link
+                href="/settings"
+                className="mt-6 inline-flex min-h-12 items-center rounded-full border-2 border-ink px-6 font-bold hover:border-sunrise hover:bg-sunrise hover:text-on-sunrise"
+              >
+                Choose games in Settings
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <p className="font-display text-4xl font-extrabold">No games match</p>
+              <p className="mt-2 text-ink-soft">
+                Try a different word or category, or{" "}
+                <a
+                  href={`${site.repo}/issues/new?template=suggest-a-game.yml`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-ink"
+                >
+                  suggest a game<span className="sr-only"> (opens in new tab)</span>
+                </a>
+                .
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-6 min-h-12 rounded-full border-2 border-ink px-6 font-bold hover:border-sunrise hover:bg-sunrise hover:text-on-sunrise"
+              >
+                Clear search and filters
+              </button>
+            </div>
+          )}
+          <PaperArt className="size-32 sm:size-44" />
         </div>
       )}
 
@@ -227,30 +305,50 @@ export function GameBoard() {
         <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-12">
           <h2
             id={`sec-${section.id}`}
-            className="mb-5 flex items-baseline justify-between gap-3 border-b-4 border-ink pb-2 font-display text-4xl font-black"
+            className="mb-5 flex items-baseline gap-3 border-b-4 border-ink pb-2 font-display text-3xl font-black sm:text-4xl"
           >
+            {section.letter && (
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center self-center bg-ink font-display text-2xl text-paper"
+              >
+                {section.letter}
+              </span>
+            )}
             {section.title}
-            <span className="font-sans text-base font-bold text-ink-soft">
+            <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {section.games.map((game) => (
-              <li key={game.slug} data-flip-id={game.slug} data-enter className="flex">
-                <GameCard
-                  game={game}
-                  played={played.has(game.slug)}
-                  favorite={favorites.has(game.slug)}
-                  onTogglePlayed={() =>
-                    updateState((state, today) => togglePlayed(state, game.slug, today))
-                  }
-                  onToggleFavorite={() => onToggleFavorite(game.slug)}
-                />
-              </li>
-            ))}
+          <ul className={view === "list" ? "flex flex-col" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+            {section.games.map((game) => {
+              const props = {
+                game,
+                pattern: patternOf.get(game.category) as Pattern,
+                played: played.has(game.slug),
+                favorite: favorites.has(game.slug),
+                onTogglePlayed: () =>
+                  updateState((state, today) => togglePlayed(state, game.slug, today)),
+                onToggleFavorite: () => onToggleFavorite(game.slug),
+                onPlay: () => onPlay(game.slug),
+              };
+              return (
+                <li key={game.slug} data-flip-id={game.slug} data-enter className="flex">
+                  {view === "list" ? <GameRow {...props} /> : <GameCard {...props} />}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
+
+      {promptGame && (
+        <PlayPrompt
+          game={promptGame}
+          onMarkPlayed={() => markPlayed(promptGame.slug)}
+          onDismiss={() => setPromptSlug(null)}
+        />
+      )}
     </div>
   );
 }

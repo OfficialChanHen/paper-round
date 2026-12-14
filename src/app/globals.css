@@ -74,10 +74,141 @@ body {
   border-top: 4px solid var(--ink);
 }
 
-.halftone-tile {
+.news-card {
+  position: relative;
+}
+
+/* Played: a slightly read page with the corner folded over. */
+.news-card[data-played] {
+  background-color: color-mix(in srgb, var(--sheet) 45%, var(--paper));
+}
+
+.news-card[data-played]::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: linear-gradient(to top left, var(--paper) 50%, var(--control) 50%);
+}
+
+/* Each section prints its tiles with a different screen. */
+.tile {
+  --dot: color-mix(in srgb, var(--cobalt) 30%, transparent);
   background-color: var(--cobalt-wash);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--cobalt) 28%, transparent) 0 1.4px, transparent 1.8px);
+}
+
+.tile-dots {
+  background-image: radial-gradient(circle, var(--dot) 0 1.4px, transparent 1.8px);
   background-size: 6px 6px;
+}
+
+.tile-hatch {
+  background-image: repeating-linear-gradient(45deg, var(--dot) 0 1.5px, transparent 1.5px 6px);
+}
+
+.tile-grid {
+  background-image:
+    linear-gradient(var(--dot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dot) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.tile-rings {
+  background-image: repeating-radial-gradient(circle at 0 100%, var(--dot) 0 1.5px, transparent 1.5px 6px);
+}
+
+.check,
+.radio {
+  appearance: none;
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  border: 2px solid var(--control);
+  background: var(--sheet);
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.check {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 4px;
+}
+
+.check::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--sheet);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 120ms ease-out;
+}
+
+.check:checked {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+}
+
+.radio {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+}
+
+.radio::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: var(--cobalt);
+  transform: scale(0);
+  transition: transform 120ms ease-out;
+}
+
+.radio:checked {
+  border-color: var(--cobalt);
+}
+
+.check:checked::before,
+.radio:checked::before {
+  transform: scale(1);
+}
+
+.check:hover,
+.radio:hover {
+  border-color: var(--ink);
+}
+
+.check:checked:hover {
+  border-color: var(--ink);
+}
+
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.play-prompt {
+  animation: prompt-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-prompt {
+    animation: none;
+  }
+
+  .check,
+  .radio,
+  .check::before,
+  .radio::before,
+  .halftone-sun {
+    transition: none;
+  }
 }
 
 .lede::first-letter {
@@ -90,6 +221,8 @@ body {
 }
 
 .halftone-sun {
+  transform: translateY(calc((1 - var(--progress, 1)) * 16%)) scale(calc(0.82 + var(--progress, 1) * 0.18));
+  transition: transform 600ms ease-out;
   border-radius: 9999px;
   background-image: radial-gradient(circle, var(--sunrise) 0 2px, transparent 2.5px);
   background-size: 9px 9px;

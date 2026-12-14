@@ -2,24 +2,26 @@
 
 import { useEffect, useRef } from "react";
 import { GameIcon } from "@/components/GameIcon";
-import { hostOf, type Game } from "@/data/games";
+import { hostOf, type Game, type Pattern } from "@/data/games";
 import { loadMotion, prefersReducedMotion } from "@/lib/motion";
 
-function accessLabel(game: Game): string | null {
+export function accessLabel(game: Game): string | null {
   if (game.accessNote) return game.accessNote;
   if (game.requiresAccount) return "Sign-in required";
   return null;
 }
 
-interface GameCardProps {
+export interface GameItemProps {
   game: Game;
+  pattern: Pattern;
   played: boolean;
   favorite: boolean;
   onTogglePlayed: () => void;
   onToggleFavorite: () => void;
+  onPlay: () => void;
 }
 
-export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavorite }: GameCardProps) {
+export function GameCard({ game, pattern, played, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
   const host = hostOf(game.url);
   const access = accessLabel(game);
   const tileRef = useRef<HTMLDivElement>(null);
@@ -38,12 +40,12 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
   }, [played]);
 
   return (
-    <article className="news-card flex w-full flex-col gap-4 p-5 pt-6">
+    <article data-played={played || undefined} className="news-card flex w-full flex-col gap-4 p-5 pt-6">
       <header className="flex items-start gap-4 border-b border-rule pb-4">
         <div
           ref={tileRef}
           className={`grid size-16 shrink-0 place-items-center border border-ink ${
-            played ? "bg-cobalt text-sheet" : "halftone-tile text-cobalt"
+            played ? "bg-cobalt text-sheet" : `tile tile-${pattern} text-cobalt`
           }`}
         >
           {played ? (
@@ -91,7 +93,7 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
               userToggled.current = true;
               onTogglePlayed();
             }}
-            className="size-6 cursor-pointer accent-[var(--cobalt)]"
+            className="check"
           />
           Played
           <span className="sr-only"> {game.name} today</span>
@@ -101,6 +103,7 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Play ${game.name} on ${host} (opens in new tab)`}
+          onClick={onPlay}
           className="group flex min-h-12 min-w-28 items-center justify-center gap-2 rounded-full border-2 border-ink px-5 font-bold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] hover:border-sunrise hover:bg-sunrise hover:text-on-sunrise active:bg-sunrise-press"
         >
           Play

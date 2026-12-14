@@ -38,11 +38,13 @@ export interface Game {
   lastVerified: string;
 }
 
-export const categories: { id: Category; label: string }[] = [
-  { id: "trivia", label: "Trivia and media" },
-  { id: "words", label: "Words" },
-  { id: "logic", label: "Logic and numbers" },
-  { id: "geography", label: "Geography" },
+export type Pattern = "dots" | "hatch" | "grid" | "rings";
+
+export const categories: { id: Category; label: string; pattern: Pattern }[] = [
+  { id: "trivia", label: "Trivia and media", pattern: "dots" },
+  { id: "words", label: "Words", pattern: "hatch" },
+  { id: "logic", label: "Logic and numbers", pattern: "grid" },
+  { id: "geography", label: "Geography", pattern: "rings" },
 ];
 
 const verified = "2026-12-14";

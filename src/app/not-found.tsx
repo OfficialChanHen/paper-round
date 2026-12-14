@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RolledPaper } from "@/components/RolledPaper";
+import { PaperArt } from "@/components/PaperArt";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -21,12 +21,7 @@ export default function NotFound() {
           Back to today&rsquo;s round
         </Link>
       </div>
-      <div aria-hidden="true" className="relative size-40 shrink-0 sm:size-64">
-        <div className="halftone-sun absolute inset-[4%]" />
-        <div className="absolute inset-0 rotate-[100deg] [&>svg]:size-full">
-          <RolledPaper />
-        </div>
-      </div>
+      <PaperArt className="size-40 sm:size-64" />
     </div>
   );
 }
