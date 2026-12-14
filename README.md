@@ -13,7 +13,9 @@ Paper Round is a morning stop for the daily puzzle games people play in a browse
 - **Search and filter.** Type in the search box (press `/` to jump to it) or pick a category to narrow the list.
 - **Surprise me.** Opens a random game you haven't played today.
 
-The site follows your device's light or dark setting, and animations switch off if you've asked your device to reduce motion.
+- **Appearance.** The gear in the header opens Settings, where you can pick Light, Dark or System (follow your device).
+
+Animations switch off if you've asked your device to reduce motion.
 
 ## Not affiliated
 
@@ -21,7 +23,7 @@ Paper Round is an independent directory. It is not affiliated with or endorsed b
 
 ## Privacy
 
-There are no accounts, cookies, analytics or trackers. Your played games and favorites stay in your browser's local storage and is never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
+There are no accounts, cookies, analytics or trackers. Your played games, favorites and appearance setting stay in your browser's local storage and is never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
 
 ## License
 
