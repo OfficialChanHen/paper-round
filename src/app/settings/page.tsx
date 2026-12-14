@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { AppearancePicker } from "@/components/AppearancePicker";
+import { HiddenGames } from "@/components/HiddenGames";
+import { LayoutPicker } from "@/components/LayoutPicker";
 import { PageHeading } from "@/components/PageHeading";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: "Choose how Paper Round looks.",
+  description: "Choose how Paper Round looks and which games are on your round.",
 };
 
 export default function SettingsPage() {
@@ -12,6 +14,8 @@ export default function SettingsPage() {
     <div className="prose-page">
       <PageHeading>Settings</PageHeading>
       <AppearancePicker />
+      <LayoutPicker />
+      <HiddenGames />
     </div>
   );
 }
