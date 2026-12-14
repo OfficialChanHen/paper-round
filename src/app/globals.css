@@ -1,34 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f2f4f7;
-  --sheet: #ffffff;
-  --ink: #13203a;
-  --ink-soft: #4a5670;
-  --rule: #c9d1de;
-  --control: #7a859b;
-  --cobalt: #1f5fd1;
-  --cobalt-wash: #e3ebfb;
+  --paper: light-dark(#f2f4f7, #0f1829);
+  --sheet: light-dark(#ffffff, #17223a);
+  --ink: light-dark(#13203a, #eaf0f8);
+  --ink-soft: light-dark(#4a5670, #a9b6cc);
+  --rule: light-dark(#c9d1de, #2c3a56);
+  --control: light-dark(#7a859b, #6b7a96);
+  --cobalt: light-dark(#1f5fd1, #8fb2ff);
+  --cobalt-wash: light-dark(#e3ebfb, #1f3158);
   --sunrise: #ffb400;
   --sunrise-press: #e6a200;
   --on-sunrise: #13203a;
-  --caution: #8a4b00;
-  --caution-wash: #fff1d6;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1829;
-    --sheet: #17223a;
-    --ink: #eaf0f8;
-    --ink-soft: #a9b6cc;
-    --rule: #2c3a56;
-    --control: #6b7a96;
-    --cobalt: #8fb2ff;
-    --cobalt-wash: #1f3158;
-    --caution: #ffd08a;
-    --caution-wash: #3a2a10;
-  }
+  --caution: light-dark(#8a4b00, #ffd08a);
+  --caution-wash: light-dark(#fff1d6, #3a2a10);
 }
 
 @theme inline {
@@ -51,6 +36,14 @@
 
 html {
   color-scheme: light dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

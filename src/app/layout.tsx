@@ -3,6 +3,7 @@ import { Atkinson_Hyperlegible_Next, Big_Shoulders } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/data/site";
+import { themeBootScript } from "@/lib/theme-boot";
 import "./globals.css";
 
 const bigShoulders = Big_Shoulders({
@@ -33,8 +34,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bigShoulders.variable} ${atkinson.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${bigShoulders.variable} ${atkinson.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <noscript>
           <style>{`[data-enter]{opacity:1!important;animation:none!important}`}</style>
         </noscript>
