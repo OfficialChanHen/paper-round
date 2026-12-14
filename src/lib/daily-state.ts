@@ -1,7 +1,11 @@
+export type View = "cards" | "list";
+
 export interface SavedState {
   playedOn: string;
   played: string[];
   favorites: string[];
+  hidden: string[];
+  view: View;
 }
 
 export function localDay(date: Date): string {
@@ -29,6 +33,8 @@ export function parseSaved(raw: string | null): SavedState {
     playedOn: typeof data.playedOn === "string" ? data.playedOn : "",
     played: strings(data.played),
     favorites: strings(data.favorites),
+    hidden: strings(data.hidden),
+    view: data.view === "list" ? "list" : "cards",
   };
 }
 
@@ -46,4 +52,18 @@ export function togglePlayed(state: SavedState, slug: string, today: string): Sa
 
 export function toggleFavorite(state: SavedState, slug: string): SavedState {
   return { ...state, favorites: toggle(state.favorites, slug) };
+}
+
+export function toggleHidden(state: SavedState, slug: string): SavedState {
+  return { ...state, hidden: toggle(state.hidden, slug) };
+}
+
+export function setView(state: SavedState, view: View): SavedState {
+  return { ...state, view };
+}
+
+export function roundProgress(state: SavedState, slugs: string[]) {
+  const shown = slugs.filter((slug) => !state.hidden.includes(slug));
+  const played = shown.filter((slug) => state.played.includes(slug)).length;
+  return { played, total: shown.length, done: shown.length > 0 && played === shown.length };
 }

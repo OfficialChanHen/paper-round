@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   forToday,
+  roundProgress,
+  setView,
+  toggleHidden,
   localDay,
   msUntilMidnight,
   parseSaved,
@@ -8,7 +11,7 @@ import {
   togglePlayed,
 } from "./daily-state";
 
-const empty = { playedOn: "", played: [], favorites: [] };
+const empty = { playedOn: "", played: [], favorites: [], hidden: [], view: "cards" as const };
 
 describe("localDay", () => {
   it("formats the local calendar date with zero padding", () => {
@@ -33,42 +36,38 @@ describe("parseSaved", () => {
 
   it("drops fields with the wrong shape and keeps valid ones", () => {
     const raw = JSON.stringify({ playedOn: 7, played: ["wordle", 3], favorites: "zip" });
-    expect(parseSaved(raw)).toEqual({ playedOn: "", played: ["wordle"], favorites: [] });
+    expect(parseSaved(raw)).toEqual({ ...empty, played: ["wordle"] });
   });
 });
 
 describe("forToday", () => {
   it("keeps played games from today", () => {
-    const state = { playedOn: "2026-12-14", played: ["wordle"], favorites: ["zip"] };
+    const state = { ...empty, playedOn: "2026-12-14", played: ["wordle"], favorites: ["zip"] };
     expect(forToday(state, "2026-12-14")).toEqual(state);
   });
 
   it("clears played games from an earlier day but keeps favorites", () => {
-    const state = { playedOn: "2026-12-13", played: ["wordle"], favorites: ["zip"] };
-    expect(forToday(state, "2026-12-14")).toEqual({
-      playedOn: "2026-12-14",
-      played: [],
-      favorites: ["zip"],
-    });
+    const state = { ...empty, playedOn: "2026-12-13", played: ["wordle"], favorites: ["zip"], hidden: ["zip"], view: "list" as const };
+    expect(forToday(state, "2026-12-14")).toEqual({ ...state, playedOn: "2026-12-14", played: [] });
   });
 });
 
 describe("togglePlayed", () => {
   it("marks a game played for today", () => {
     expect(togglePlayed(empty, "wordle", "2026-12-14")).toEqual({
+      ...empty,
       playedOn: "2026-12-14",
       played: ["wordle"],
-      favorites: [],
     });
   });
 
   it("unmarks a game that was already played today", () => {
-    const state = { playedOn: "2026-12-14", played: ["wordle", "zip"], favorites: [] };
+    const state = { ...empty, playedOn: "2026-12-14", played: ["wordle", "zip"] };
     expect(togglePlayed(state, "wordle", "2026-12-14").played).toEqual(["zip"]);
   });
 
   it("starts a fresh list when yesterday's games are still stored", () => {
-    const state = { playedOn: "2026-12-13", played: ["wordle"], favorites: [] };
+    const state = { ...empty, playedOn: "2026-12-13", played: ["wordle"] };
     expect(togglePlayed(state, "zip", "2026-12-14").played).toEqual(["zip"]);
   });
 });
@@ -78,5 +77,54 @@ describe("toggleFavorite", () => {
     const added = toggleFavorite(empty, "zip");
     expect(added.favorites).toEqual(["zip"]);
     expect(toggleFavorite(added, "zip").favorites).toEqual([]);
+  });
+});
+
+describe("parseSaved preferences", () => {
+  it("keeps a valid layout and hidden list", () => {
+    const raw = JSON.stringify({ view: "list", hidden: ["zip"] });
+    expect(parseSaved(raw)).toMatchObject({ view: "list", hidden: ["zip"] });
+  });
+
+  it("falls back to cards for an unknown layout", () => {
+    expect(parseSaved(JSON.stringify({ view: "grid" })).view).toBe("cards");
+  });
+});
+
+describe("toggleHidden", () => {
+  it("hides and shows a game", () => {
+    const hidden = toggleHidden(empty, "zip");
+    expect(hidden.hidden).toEqual(["zip"]);
+    expect(toggleHidden(hidden, "zip").hidden).toEqual([]);
+  });
+});
+
+describe("setView", () => {
+  it("switches the layout", () => {
+    expect(setView(empty, "list").view).toBe("list");
+  });
+});
+
+describe("roundProgress", () => {
+  const slugs = ["wordle", "zip", "globle"];
+
+  it("counts played games out of the shown games", () => {
+    const state = { ...empty, played: ["wordle"] };
+    expect(roundProgress(state, slugs)).toEqual({ played: 1, total: 3, done: false });
+  });
+
+  it("leaves hidden games out of the total and the played count", () => {
+    const state = { ...empty, played: ["wordle", "zip"], hidden: ["zip"] };
+    expect(roundProgress(state, slugs)).toEqual({ played: 1, total: 2, done: false });
+  });
+
+  it("is done when every shown game is played", () => {
+    const state = { ...empty, played: ["wordle", "globle"], hidden: ["zip"] };
+    expect(roundProgress(state, slugs).done).toBe(true);
+  });
+
+  it("is not done when every game is hidden", () => {
+    const state = { ...empty, hidden: slugs };
+    expect(roundProgress(state, slugs)).toEqual({ played: 0, total: 0, done: false });
   });
 });
