@@ -227,10 +227,10 @@ export function GameBoard() {
         <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-12">
           <h2
             id={`sec-${section.id}`}
-            className="mb-4 flex items-baseline gap-3 font-display text-4xl font-extrabold"
+            className="mb-5 flex items-baseline justify-between gap-3 border-b-4 border-ink pb-2 font-display text-4xl font-black"
           >
             {section.title}
-            <span className="font-sans text-base font-normal text-ink-soft">
+            <span className="font-sans text-base font-bold text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
           </h2>

@@ -16,7 +16,8 @@ A static directory of daily web games. Every game links out to its official site
 - **Fonts:** `next/font` self-hosts the fonts at build time, so the browser makes no requests to Google. The final typefaces are picked in tier 1.
 - **Scaffold assets:** the default Next/Vercel SVGs and favicon were dropped (third-party logos).
 - **Game list (20):** the NYT Mini was dropped because it's now paywalled for non-subscribers. Spelling Bee stays, marked "Subscription for full play". LinkedIn games are marked "Sign-in required". Krillion's official site is krillion.io. Each link was checked by hand once on 2026-12-14.
-- **Publishers:** where the maker isn't clearly documented, the publisher is listed as "Independent" rather than guessed.
+- **Publishers:** credits for the independent games come from the owner (Waffle Games, Daysdash, Nerdlegame, Ad Artis Oy, Trainwreck Labs, Teuteuf, Framed, Bandle). Krillion is credited as "Krillion" rather than its creator's personal handle.
+- **Newspaper cards:** each card is a clipped column with a heavy and thin top rule, square corners, a "By …" byline, a halftone "photo" tile, a drop-cap lede and "N min play". Section headings sit on a heavy rule with the count right-aligned.
 - **Design:** delivery-morning palette (newsprint white, navy ink, cobalt, marigold reserved for hover and primary actions), Big Shoulders for display and Atkinson Hyperlegible Next for body. Cards are grouped by category to keep the page in four chunks. The Play buttons are outlined so twenty of them don't flood the page with the accent.
 - **CSP:** a static policy with `'unsafe-inline'` scripts (no nonces), so every page stays prerendered.
 - **Known gap:** next/font has no metric overrides for either font, so the font swap may cause a small layout shift.

@@ -38,27 +38,27 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
   }, [played]);
 
   return (
-    <article className="flex w-full flex-col gap-4 rounded-md border border-rule bg-sheet p-5">
-      <div className="flex items-start gap-4">
+    <article className="news-card flex w-full flex-col gap-4 p-5 pt-6">
+      <header className="flex items-start gap-4 border-b border-rule pb-4">
         <div
           ref={tileRef}
-          className={`grid size-14 shrink-0 place-items-center rounded-full ${
-            played ? "bg-cobalt text-sheet" : "bg-cobalt-wash text-cobalt"
+          className={`grid size-16 shrink-0 place-items-center border border-ink ${
+            played ? "bg-cobalt text-sheet" : "halftone-tile text-cobalt"
           }`}
         >
           {played ? (
-            <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 32 32" aria-hidden="true" className="size-9" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 17 L14 23 L25 10" />
             </svg>
           ) : (
-            <GameIcon kind={game.icon} className="size-8" />
+            <GameIcon kind={game.icon} className="size-9" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-[1.75rem] font-extrabold leading-none break-words">
+          <h3 className="font-display text-[2rem] font-black leading-[0.95] break-words">
             {game.name}
           </h3>
-          <p className="mt-1 text-sm text-ink-soft">{game.publisher}</p>
+          <p className="mt-1 text-sm text-ink-soft">By {game.publisher}</p>
         </div>
         <button
           type="button"
@@ -71,20 +71,18 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
             <path d="M12 3 L14.6 8.9 L21 9.5 L16.2 13.8 L17.6 20.1 L12 16.8 L6.4 20.1 L7.8 13.8 L3 9.5 L9.4 8.9 Z" />
           </svg>
         </button>
-      </div>
+      </header>
 
-      <p className="flex-1">{game.description}</p>
+      <p className="lede flex-1">{game.description}</p>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-ink-soft">About {game.playMinutes} min</span>
+        <span className="font-bold text-ink-soft">{game.playMinutes} min play</span>
         {access && (
-          <span className="rounded-sm bg-caution-wash px-2 py-0.5 font-bold text-caution">
-            {access}
-          </span>
+          <span className="bg-caution-wash px-2 py-0.5 font-bold text-caution">{access}</span>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-rule pt-4">
+      <footer className="flex items-center justify-between gap-3 border-t border-rule pt-4">
         <label className="flex min-h-12 cursor-pointer items-center gap-3 pr-2 font-bold">
           <input
             type="checkbox"
@@ -110,7 +108,7 @@ export function GameCard({ game, played, favorite, onTogglePlayed, onToggleFavor
             <path d="M6 3 H3 V13 H13 V10 M9 3 H13 V7 M13 3 L7 9" />
           </svg>
         </a>
-      </div>
+      </footer>
     </article>
   );
 }

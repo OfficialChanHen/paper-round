@@ -74,6 +74,28 @@ body {
   }
 }
 
+/* A newspaper column: heavy rule, thin rule, square corners. */
+.news-card {
+  background: var(--sheet) linear-gradient(var(--ink), var(--ink)) no-repeat 0 5px / 100% 1px;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--ink);
+}
+
+.halftone-tile {
+  background-color: var(--cobalt-wash);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--cobalt) 28%, transparent) 0 1.4px, transparent 1.8px);
+  background-size: 6px 6px;
+}
+
+.lede::first-letter {
+  float: left;
+  margin: 0.2rem 0.15rem 0 0;
+  font-family: var(--font-big-shoulders), sans-serif;
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 0.75;
+}
+
 .halftone-sun {
   border-radius: 9999px;
   background-image: radial-gradient(circle, var(--sunrise) 0 2px, transparent 2.5px);
