@@ -39,10 +39,10 @@ export interface Game {
 }
 
 export const categories: { id: Category; label: string }[] = [
+  { id: "trivia", label: "Trivia and media" },
   { id: "words", label: "Words" },
   { id: "logic", label: "Logic and numbers" },
   { id: "geography", label: "Geography" },
-  { id: "trivia", label: "Trivia and media" },
 ];
 
 const verified = "2026-12-14";
@@ -271,6 +271,19 @@ export const games: Game[] = [
     lastVerified: verified,
   },
   {
+    slug: "krillion",
+    name: "Krillion",
+    publisher: "Krillion",
+    url: "https://krillion.io/",
+    category: "trivia",
+    description: "Seven quick trivia prompts where the rarest correct answers score the most.",
+    playMinutes: 4,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "depth",
+    lastVerified: verified,
+  },
+  {
     slug: "framed",
     name: "Framed",
     publisher: "Framed",
@@ -307,19 +320,6 @@ export const games: Game[] = [
     requiresAccount: false,
     freeTier: true,
     icon: "grid-nine",
-    lastVerified: verified,
-  },
-  {
-    slug: "krillion",
-    name: "Krillion",
-    publisher: "Krillion",
-    url: "https://krillion.io/",
-    category: "trivia",
-    description: "Seven quick trivia prompts where the rarest correct answers score the most.",
-    playMinutes: 4,
-    requiresAccount: false,
-    freeTier: true,
-    icon: "depth",
     lastVerified: verified,
   },
 ];
