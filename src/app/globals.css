@@ -211,6 +211,11 @@ body {
   }
 }
 
+.section-title::first-letter {
+  font-size: 1.6em;
+  line-height: 0.75;
+}
+
 .lede::first-letter {
   float: left;
   margin: 0.2rem 0.15rem 0 0;

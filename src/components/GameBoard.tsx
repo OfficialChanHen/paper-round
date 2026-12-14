@@ -22,7 +22,6 @@ const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items
 interface Section {
   id: string;
   title: string;
-  letter?: string;
   games: Game[];
 }
 
@@ -53,10 +52,9 @@ export function GameBoard() {
   );
   const sections: Section[] = [
     { id: "favorites", title: "Favorites", games: visible.filter((g) => favorites.has(g.slug)) },
-    ...categories.map((c, i) => ({
+    ...categories.map((c) => ({
       id: c.id,
       title: c.label,
-      letter: String.fromCharCode(65 + i),
       games: visible.filter((g) => g.category === c.id && !favorites.has(g.slug)),
     })),
   ].filter((section) => section.games.length > 0);
@@ -307,15 +305,7 @@ export function GameBoard() {
             id={`sec-${section.id}`}
             className="mb-5 flex items-baseline gap-3 border-b-4 border-ink pb-2 font-display text-3xl font-black sm:text-4xl"
           >
-            {section.letter && (
-              <span
-                aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center self-center bg-ink font-display text-2xl text-paper"
-              >
-                {section.letter}
-              </span>
-            )}
-            {section.title}
+            <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
