@@ -86,6 +86,20 @@ const shapes: Record<IconKind, ReactNode> = {
       <path d="M18 18 L27 27" strokeWidth={4} />
     </>
   ),
+  dice: (
+    <>
+      <rect x={5} y={5} width={22} height={22} rx={4} />
+      {[
+        [11, 11],
+        [21, 11],
+        [16, 16],
+        [11, 21],
+        [21, 21],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}${cy}`} cx={cx} cy={cy} r={1.8} fill="currentColor" stroke="none" />
+      ))}
+    </>
+  ),
   silhouette: <path d="M7 10 L13 6 L19 8 L25 6 L26 14 L22 18 L23 25 L15 26 L12 21 L6 19 Z" fill="currentColor" />,
   globe: (
     <>

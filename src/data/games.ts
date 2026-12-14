@@ -13,6 +13,7 @@ export type IconKind =
   | "crown"
   | "path"
   | "magnifier"
+  | "dice"
   | "silhouette"
   | "globe"
   | "route"
@@ -202,6 +203,19 @@ export const games: Game[] = [
     requiresAccount: false,
     freeTier: true,
     icon: "magnifier",
+    lastVerified: verified,
+  },
+  {
+    slug: "rngdle",
+    name: "RNGdle",
+    publisher: "RNGdle",
+    url: "https://www.rngdle.com/",
+    category: "logic",
+    description: "One roll a day for a random number up to a million, scored on the patterns it hides.",
+    playMinutes: 1,
+    requiresAccount: false,
+    freeTier: true,
+    icon: "dice",
     lastVerified: verified,
   },
   {
