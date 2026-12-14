@@ -98,6 +98,26 @@ These patterns make a site look machine-made. Don't use them unless the project 
 - *Copy:* over-explaining. No subtitle that restates the heading, no helper text on obvious controls, no intro paragraph describing what the page is about to show. Cut marketing filler ("seamless", "elevate", "unlock", "effortlessly", "your all-in-one"), stacked adjectives and rhetorical questions. Write short, plain, specific copy, and if a sentence can go without losing meaning, delete it.
 - *Code:* comments that restate what the code does (comment only the why); abstractions, wrappers or config layers with a single use; defensive checks for cases that can't happen; leftover `console.log`s; README and docs padded with obvious sections.
 
+## Creator links
+Every site I build credits me and links to my profiles. Use these exact values and don't invent others.
+ 
+- Email: officialchanhen@gmail.com (`mailto:` link)
+- LinkedIn: https://www.linkedin.com/in/chan-hen-13727b233/
+- GitHub: https://github.com/OfficialChanHen
+- Portfolio: https://chanhen.space
+ 
+Placement:
+- **Footer, every page:** a short "Made by Chan Hen" line with the four links as plain text links. Visible text labels, not icon-only.
+- **About or contact page:** the same four as larger buttons or a clear list, with the email shown as text so it can be copied.
+- **Optional on landing pages:** one small link to the portfolio near the top or in the header, only if it fits the design.
+ 
+Rules:
+- Link text is the label (Email, LinkedIn, GitHub, Portfolio). Don't use the official LinkedIn or GitHub logos. Skip icons or draw simple generic ones.
+- Web links open in a new tab with `rel="noopener noreferrer"` and an accessible name that says so. The `mailto:` link opens normally.
+- Keep touch targets at least 44 by 44px and make sure the links are reachable by keyboard and readable in light and dark themes.
+- Mention in the privacy page that the email address is public on the site. No contact form unless the project asks for one, since there is no backend by default.
+- A project prompt can change or remove this for a specific site.
+
 ## Accounts and credentials
 - Use CLIs that are already authenticated (`gh`, `vercel`) or connected MCP tools. Check auth before starting (`gh auth status`, `vercel whoami`).
 - If something isn't authenticated, stop and tell the user the exact command to run. Never ask for, print or store tokens.
