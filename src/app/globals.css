@@ -74,6 +74,14 @@ body {
   }
 }
 
+.halftone-sun {
+  border-radius: 9999px;
+  background-image: radial-gradient(circle, var(--sunrise) 0 2px, transparent 2.5px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(circle, #000 0 28%, transparent 70%);
+  opacity: 0.7;
+}
+
 :focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
