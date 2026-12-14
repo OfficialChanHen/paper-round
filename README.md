@@ -25,4 +25,4 @@ There are no accounts, cookies, analytics or trackers. Your played games and fav
 
 ## License
 
-The code is [MIT licensed](LICENSE). Game names belong to their publishers.
+The code is [MIT licensed](LICENSE). Game names belong to their publishers. The typefaces, Big Shoulders and Atkinson Hyperlegible Next, are used under the SIL Open Font License 1.1 (see `assets/fonts`).

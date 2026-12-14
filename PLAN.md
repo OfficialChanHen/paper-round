@@ -6,7 +6,7 @@ A static directory of daily web games. Every game links out to its official site
 - [x] 0. Auth checks, repo, scaffold, first Vercel production deploy (stop for review)
 - [x] 1. Tier 1: typed game list in `src/data/games.ts` (verified links), card grid, footer disclaimer, about/privacy/terms pages, a11y and meta baseline (favicon, OG, sitemap, robots), README
 - [x] 2. Tier 2: played-today (localStorage, resets at local midnight) with progress, favorites pinned first, category filter and search, Surprise me, GSAP motion with reduced-motion handling, light/dark from system
-- [ ] 3. Tier 3: lazy R3F hero with static fallback, custom OG image, polish (empty states, 404), grow list toward 20
+- [x] 3. Tier 3: lazy R3F hero with static fallback, custom OG image, polish (empty states, 404), grow list toward 20
 - [ ] 4. Final checks: build/lint/typecheck, grep for iframes, external fetches and logos, keyboard and contrast pass, final report
 
 ## Decisions
@@ -25,3 +25,7 @@ A static directory of daily web games. Every game links out to its official site
 - **Surprise me** picks from all unplayed games, ignoring the current filter, and doesn't mark the game played.
 - **Motion:** GSAP and Flip are loaded lazily after hydration and used for one entrance stagger, a check-mark stamp when a game is marked played, and Flip when a card moves to or from Favorites. Cards are hidden only while GSAP loads (with a 2s CSS fallback and a noscript override), and never under reduced motion.
 - **@types/node bumped to 24** to match the Node 24 runtime and satisfy Vitest 5's peer range.
+- **Hero 3D:** three rolled newspapers (React Three Fiber, no drei) in front of a CSS halftone "sunrise". The scene loads on browser idle after hydration as its own chunk. It's skipped under reduced motion or without WebGL2, pauses through `frameloop="never"` when off screen, and fades in over the same rolled-paper SVG that serves as placeholder and fallback.
+- **OG image legal check:** it shows only Paper Round's own name and art, with no game names, logos or publisher colors, so it doesn't imply affiliation. Big Shoulders and Atkinson Hyperlegible Next are both SIL OFL 1.1, which allows embedding them and redistributing the files with the license, and images made with them aren't bound by it. Static TTFs are committed in `assets/fonts` with their OFL texts, because next/og can't read the variable woff2 files. They're only read at build time, and the site makes no requests to Google.
+- **Extra theme elements:** the halftone sunrise (hero, OG, 404), the rolled-paper art, a "Round complete" stamp animated only when you finish a round during the visit, and the "Off the route" 404 page.
+- **Game list stays at 20:** it already met the target, and adding weaker games would dilute it.
