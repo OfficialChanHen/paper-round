@@ -60,7 +60,14 @@ export function GameCard({ game, pattern, played, favorite, onTogglePlayed, onTo
           <h3 className="font-display text-[2rem] font-black leading-[0.95] break-words">
             {game.name}
           </h3>
-          <p className="mt-1 text-sm text-ink-soft">By {game.publisher}</p>
+          <p className="mt-1.5 text-sm text-ink-soft">
+            {game.playMinutes} min play
+            {access && (
+              <>
+                , <span className="font-bold text-caution">{access}</span>
+              </>
+            )}
+          </p>
         </div>
         <button
           type="button"
@@ -75,13 +82,9 @@ export function GameCard({ game, pattern, played, favorite, onTogglePlayed, onTo
         </button>
       </header>
 
-      <p className="lede flex-1">{game.description}</p>
-
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-bold text-ink-soft">{game.playMinutes} min play</span>
-        {access && (
-          <span className="bg-caution-wash px-2 py-0.5 font-bold text-caution">{access}</span>
-        )}
+      <div className="flex-1">
+        <p className="lede">{game.description}</p>
+        <p className="mt-2 text-sm text-ink-soft">By {game.publisher}</p>
       </div>
 
       <footer className="flex items-center justify-between gap-3 border-t border-rule pt-4">

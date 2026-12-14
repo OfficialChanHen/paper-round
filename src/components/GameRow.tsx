@@ -19,7 +19,11 @@ export function GameRow({ game, played, favorite, onTogglePlayed, onToggleFavori
         <h3 className="font-display text-2xl font-black leading-none break-words">{game.name}</h3>
         <p className="text-sm text-ink-soft">
           {game.playMinutes} min play
-          {access && <span className="font-bold text-caution">, {access}</span>}
+          {access && (
+            <>
+              , <span className="font-bold text-caution">{access}</span>
+            </>
+          )}
         </p>
       </div>
       <button

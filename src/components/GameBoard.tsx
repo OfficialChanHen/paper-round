@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useView } from "@/lib/view";
 import { GameCard } from "@/components/GameCard";
 import { GameRow } from "@/components/GameRow";
 import { PaperArt } from "@/components/PaperArt";
@@ -40,7 +41,7 @@ export function GameBoard() {
   const played = new Set(saved?.played ?? []);
   const favorites = new Set(saved?.favorites ?? []);
   const hidden = new Set(saved?.hidden ?? []);
-  const view = saved?.view ?? "cards";
+  const view = useView(saved);
   const progress = saved ? roundProgress(saved, slugs) : null;
   const shown = games.filter((game) => !hidden.has(game.slug));
   const unplayed = shown.filter((game) => !played.has(game.slug));

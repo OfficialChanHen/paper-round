@@ -12,7 +12,7 @@ Paper Round is a morning stop for the daily puzzle games people play in a browse
 - **Favorites.** Tap the star on a card to pin it to a Favorites section at the top.
 - **Search and filter.** Type in the search box (press `/` to jump to it) or pick a category. The address bar keeps your filter, so you can bookmark a view like `?cat=words`.
 - **Surprise me.** Opens a random game you haven't played today.
-- **Settings.** The gear in the header lets you pick light, dark or system appearance, switch to a compact one-line list, and hide games you never play.
+- **Settings.** The gear in the header lets you pick light, dark or system appearance, switch between newspaper cards and a compact one-line list (the default on phones), and hide games you never play.
 - **Suggest a game.** Missing one? [Suggest it on GitHub](https://github.com/OfficialChanHen/paper-round/issues/new?template=suggest-a-game.yml).
 
 Animations switch off if you've asked your device to reduce motion.

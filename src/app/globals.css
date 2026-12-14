@@ -13,7 +13,6 @@
   --sunrise-press: #e6a200;
   --on-sunrise: #13203a;
   --caution: light-dark(#8a4b00, #ffd08a);
-  --caution-wash: light-dark(#fff1d6, #3a2a10);
 }
 
 @theme inline {
@@ -29,7 +28,6 @@
   --color-sunrise-press: var(--sunrise-press);
   --color-on-sunrise: var(--on-sunrise);
   --color-caution: var(--caution);
-  --color-caution-wash: var(--caution-wash);
   --font-display: var(--font-big-shoulders);
   --font-sans: var(--font-atkinson);
 }

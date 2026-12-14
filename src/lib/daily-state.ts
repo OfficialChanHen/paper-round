@@ -5,7 +5,7 @@ export interface SavedState {
   played: string[];
   favorites: string[];
   hidden: string[];
-  view: View;
+  view: View | null;
 }
 
 export function localDay(date: Date): string {
@@ -34,7 +34,7 @@ export function parseSaved(raw: string | null): SavedState {
     played: strings(data.played),
     favorites: strings(data.favorites),
     hidden: strings(data.hidden),
-    view: data.view === "list" ? "list" : "cards",
+    view: data.view === "list" || data.view === "cards" ? data.view : null,
   };
 }
 

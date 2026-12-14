@@ -11,7 +11,7 @@ import {
   togglePlayed,
 } from "./daily-state";
 
-const empty = { playedOn: "", played: [], favorites: [], hidden: [], view: "cards" as const };
+const empty = { playedOn: "", played: [], favorites: [], hidden: [], view: null };
 
 describe("localDay", () => {
   it("formats the local calendar date with zero padding", () => {
@@ -87,7 +87,8 @@ describe("parseSaved preferences", () => {
   });
 
   it("falls back to cards for an unknown layout", () => {
-    expect(parseSaved(JSON.stringify({ view: "grid" })).view).toBe("cards");
+    expect(parseSaved(JSON.stringify({ view: "grid" })).view).toBeNull();
+    expect(parseSaved(JSON.stringify({ view: "cards" })).view).toBe("cards");
   });
 });
 
