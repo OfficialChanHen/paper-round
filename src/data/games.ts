@@ -116,7 +116,7 @@ export const games: Game[] = [
   {
     slug: "waffle",
     name: "Waffle",
-    publisher: "Independent",
+    publisher: "Waffle Games",
     url: "https://wafflegame.net/",
     category: "words",
     description: "Swap letters around a waffle-shaped grid until all six words read correctly.",
@@ -129,7 +129,7 @@ export const games: Game[] = [
   {
     slug: "contexto",
     name: "Contexto",
-    publisher: "Independent",
+    publisher: "Daysdash",
     url: "https://contexto.me/",
     category: "words",
     description: "Guess the secret word. Every guess is ranked by how close it is in meaning.",
@@ -142,7 +142,7 @@ export const games: Game[] = [
   {
     slug: "nerdle",
     name: "Nerdle",
-    publisher: "Independent",
+    publisher: "Nerdlegame",
     url: "https://nerdlegame.com/",
     category: "logic",
     description: "Find the hidden eight-character equation, one valid sum at a time.",
@@ -194,7 +194,7 @@ export const games: Game[] = [
   {
     slug: "clues-by-sam",
     name: "Clues by Sam",
-    publisher: "Independent",
+    publisher: "Ad Artis Oy",
     url: "https://cluesbysam.com/",
     category: "logic",
     description: "Work out who is innocent and who is guilty from a grid of people and their clues.",
@@ -220,7 +220,7 @@ export const games: Game[] = [
   {
     slug: "globle",
     name: "Globle",
-    publisher: "Independent",
+    publisher: "Trainwreck Labs",
     url: "https://globle-game.com/",
     category: "geography",
     description: "Find the mystery country on a globe that warms up as your guesses get closer.",
@@ -233,7 +233,7 @@ export const games: Game[] = [
   {
     slug: "travle",
     name: "Travle",
-    publisher: "Independent",
+    publisher: "Teuteuf",
     url: "https://travle.earth/",
     category: "geography",
     description: "Connect two countries by naming the shortest chain of neighbors between them.",
@@ -259,7 +259,7 @@ export const games: Game[] = [
   {
     slug: "framed",
     name: "Framed",
-    publisher: "Independent",
+    publisher: "Framed",
     url: "https://framed.wtf/",
     category: "trivia",
     description: "Name the movie from single frames, with a new still after every wrong guess.",
@@ -272,7 +272,7 @@ export const games: Game[] = [
   {
     slug: "bandle",
     name: "Bandle",
-    publisher: "Independent",
+    publisher: "Bandle",
     url: "https://bandle.app/",
     category: "trivia",
     description: "Guess the song as the band joins in, one instrument at a time.",
@@ -298,7 +298,7 @@ export const games: Game[] = [
   {
     slug: "krillion",
     name: "Krillion",
-    publisher: "Independent",
+    publisher: "Krillion",
     url: "https://krillion.io/",
     category: "trivia",
     description: "Seven quick trivia prompts where the rarest correct answers score the most.",
