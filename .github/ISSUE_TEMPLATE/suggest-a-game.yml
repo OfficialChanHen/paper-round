@@ -1,0 +1,48 @@
+name: Suggest a game
+description: Propose a daily web game for Paper Round.
+title: "Suggest: "
+labels: ["game suggestion"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Game name
+      placeholder: Wordle
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official website
+      description: The game's own home page, not a fan site or answers page.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Trivia and media
+        - Words
+        - Logic and numbers
+        - Geography
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Can you play the daily puzzle for free without signing in?
+      options:
+        - Yes
+        - Free, but needs a sign-in
+        - Only part of it is free
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it belongs here
+      description: A line or two about what makes it a good daily game.

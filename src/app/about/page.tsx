@@ -42,6 +42,19 @@ export default function AboutPage() {
         <Link href="/privacy">privacy notes</Link>.
       </p>
 
+      <h2>Suggest a game</h2>
+      <p>
+        Know a daily game that belongs here?{" "}
+        <a
+          href="https://github.com/OfficialChanHen/paper-round/issues/new?template=suggest-a-game.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Suggest it on GitHub<span className="sr-only"> (opens in new tab)</span>
+        </a>
+        . It needs to be free to play every day and run in a browser.
+      </p>
+
       <h2>Get in touch</h2>
       <p>
         Email <span className="font-bold select-all">{creator.email}</span> to suggest a game or
