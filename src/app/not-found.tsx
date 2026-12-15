@@ -21,7 +21,7 @@ export default function NotFound() {
           Back to today&rsquo;s round
         </Link>
       </div>
-      <PaperArt className="size-40 sm:size-64" />
+      <PaperArt className="size-40 sm:mr-3 sm:size-64" />
     </div>
   );
 }
