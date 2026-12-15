@@ -57,3 +57,4 @@ A static directory of daily web games. Every game links out to its official site
   - `src/lib/scales.ts` holds each game's unit, direction (high or low is better) and headline thresholds. Pips keeps a separate record for each level.
   - Text that starts with "Paper Round, " is never read as a score, because it may be a friend's.
   - On phones the folded paper is cut to a headline and one line, and the street waits behind Unfold, so games show on the first screen. Newcomers (nothing saved yet) see what the site is instead of a date and buttons. That headline is in the static HTML.
+- **Special edition (2026-12-15):** finishing the round (hidden games excluded) prints it, with or without scores. The archive stores the day and game count in `complete`, so it survives into back issues. Only the lead and three stories get headlines; the rest are a compact score list, and the record book shows six rows until expanded. That keeps a 30-game day readable.
