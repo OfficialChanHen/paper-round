@@ -26,14 +26,13 @@ A static directory of daily web games. Every game links out to its official site
 - **Surprise me** picks from all unplayed games, ignoring the current filter, and doesn't mark the game played.
 - **Motion:** GSAP and Flip are loaded lazily after hydration and used for one entrance stagger, a check-mark stamp when a game is marked played, and Flip when a card moves to or from Favorites. Cards are hidden only while GSAP loads (with a 2s CSS fallback and a noscript override), and never under reduced motion.
 - **@types/node bumped to 24** to match the Node 24 runtime and satisfy Vitest 5's peer range.
-- **Hero 3D:** three rolled newspapers (React Three Fiber, no drei) in front of a CSS halftone "sunrise". The scene loads on browser idle after hydration as its own chunk. It's skipped under reduced motion or without WebGL2, pauses through `frameloop="never"` when off screen, and fades in over the same rolled-paper SVG that serves as placeholder and fallback.
+- **Hero:** the day's newspaper is the hero. It replaced a React Three Fiber scene on 2026-12-15 because 3D didn't match the flat artwork, which also removed three.js from the bundle.
 - **OG image legal check:** it shows only Paper Round's own name and art, with no game names, logos or publisher colors, so it doesn't imply affiliation. Big Shoulders and Atkinson Hyperlegible Next are both SIL OFL 1.1, which allows embedding them and redistributing the files with the license, and images made with them aren't bound by it. Static TTFs are committed in `assets/fonts` with their OFL texts, because next/og can't read the variable woff2 files. They're only read at build time, and the site makes no requests to Google.
 - **Extra theme elements:** the halftone sunrise (hero, OG, 404), the rolled-paper art, a "Round complete" stamp animated only when you finish a round during the visit, and the "Off the route" 404 page.
 - **Game list stays at 20:** it already met the target, and adding weaker games would dilute it.
 - **Credit rule for independent games:** check the game's FAQ, about or contact page for the creator; if none is named, credit the game itself. RNGdle has no FAQ or contact page, and neither its about nor its privacy page names anyone, so it's credited as "RNGdle". It's filed under Logic and numbers (one random-number roll a day, scored on its patterns), which brings the list to 21.
 - **Appearance setting:** the header gear leads to `/settings` (System, Light, Dark). The choice is saved in localStorage and applied as `data-theme` on `<html>` by a tiny inline script in `<head>` before first paint, so there's no flash. Tokens use CSS `light-dark()`, so both themes come from one token list and the attribute only sets `color-scheme`. The boot script sits in `theme-boot.ts`, separate from the React hook, so the server layout can import it.
 - **Tier 4 results (2026-12-14):** lint, typecheck, 19 unit tests and the build all pass. The 29-check browser suite passes locally and in production. axe-core (WCAG 2.2 AA plus best practices) is clean on all 6 pages in light and dark at 390px and 1280px. The keyboard pass shows a logical tab order with visible focus everywhere. All 30 token contrast pairs meet AA. Lighthouse mobile on production scores 100 in every category (LCP 0.9s, TBT 10ms, CLS 0.007), so the font-fallback shift risk is negligible. Greps found no iframes, no fetches and no third-party logos. Removed the deprecated `interest-cohort` from Permissions-Policy, which logged a warning on every page.
-- **Known, accepted:** R3F 9.8 creates a `THREE.Clock` internally, and three r187 logs a deprecation warning for it. This is harmless and goes away when R3F updates.
 - **Post-launch batch (visual 1-6, features 1, 3, 5, 8):**
   - Played cards get a "read" paper tone and a folded corner, sized to fit inside the card padding so it never covers the Play button.
   - Sections carry newspaper letters (A-D) and their own tile screen (dots, hatch, grid, rings).
@@ -47,8 +46,14 @@ A static directory of daily web games. Every game links out to its official site
   - "Suggest a game" is a GitHub issue form (`.github/ISSUE_TEMPLATE/suggest-a-game.yml`), linked from About and the no-results state.
 - **Scores from share text (2026-12-15):**
   - Only text the visitor pastes is read, in the browser. Links are matched as strings and never opened, so the no-fetching rule holds. Only game, puzzle number, score and date are stored, never the pasted grid.
-  - Parsers are in `src/lib/share-text.ts`, one format per game. Formats came from public samples, except Strands, which still needs checking against a real share.
+  - Parsers are in `src/lib/share-text.ts`, one format per game. Formats came from public samples. Spelling Bee has only a weak sample, so check it against a real share.
   - History lives in its own localStorage key (`paper-round:archive:v1`), because the main key resets at midnight. No backend is needed unless scores should sync between devices.
   - A puzzle number already filed on an earlier day is not filed again.
   - Results are ranked Front page, Page two, Back page or Correction, with per-game thresholds in `src/lib/headlines.ts`. The newsreel spin (700ms) runs only for front-page results.
   - The streak counts days with any game played. One missed day in seven is forgiven, with no nagging or notifications.
+- **Everything on the front page (2026-12-15):**
+  - The My paper page was merged into the home page, and `/my-paper` redirects there. The paper starts folded so the games stay close, and the record book sits below the fold.
+  - Newsprint keeps fixed light colors in dark mode. `light-dark()` values are compiled at the root, so `.newspaper` must set every color it uses. axe can't measure contrast over the texture, so check it separately.
+  - `src/lib/scales.ts` holds each game's unit, direction (high or low is better) and headline thresholds. Pips keeps a separate record for each level.
+  - Text that starts with "Paper Round, " is never read as a score, because it may be a friend's.
+  - On phones the folded paper is cut to a headline and one line, and the street waits behind Unfold, so games show on the first screen. Newcomers (nothing saved yet) see what the site is instead of a date and buttons. That headline is in the static HTML.
