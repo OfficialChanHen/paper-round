@@ -12,12 +12,6 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
           <Link
-            href="/my-paper"
-            className="flex min-h-12 items-center px-2 font-bold whitespace-nowrap underline-offset-4 hover:underline"
-          >
-            My paper
-          </Link>
-          <Link
             href="/about"
             className="flex min-h-12 items-center px-2 text-ink-soft underline-offset-4 hover:text-ink hover:underline"
           >

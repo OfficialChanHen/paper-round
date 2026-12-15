@@ -1,3 +1,4 @@
+import { bestOf, compareScores } from "./scales";
 import type { Outcome, ParsedResult } from "./share-text";
 
 export interface Filed {
@@ -5,7 +6,12 @@ export interface Filed {
   day: string;
   puzzle: string | null;
   outcome: Outcome;
+  level?: string;
 }
+
+/** Puzzles at different levels keep separate histories. */
+const sameSeries = (a: { slug: string; level?: string }, b: { slug: string; level?: string }) =>
+  a.slug === b.slug && a.level === b.level;
 
 export interface Archive {
   results: Filed[];
@@ -19,10 +25,11 @@ const isDay = (value: unknown): value is string => typeof value === "string" && 
 
 function isFiled(value: unknown): value is Filed {
   if (!value || typeof value !== "object") return false;
-  const { slug, day, puzzle, outcome } = value as Record<string, unknown>;
+  const { slug, day, puzzle, outcome, level } = value as Record<string, unknown>;
   return (
     typeof slug === "string" &&
     isDay(day) &&
+    (level === undefined || typeof level === "string") &&
     (puzzle === null || typeof puzzle === "string") &&
     (outcome === "lost" || (typeof outcome === "number" && Number.isFinite(outcome)))
   );
@@ -52,16 +59,17 @@ export function fileResults(archive: Archive, parsed: ParsedResult[], today: str
   const filed: Filed[] = [];
   const repeats: Filed[] = [];
   const played: string[] = [];
-  for (const { slug, puzzle, outcome } of parsed) {
-    const repeat = archive.results.find((r) => r.slug === slug && puzzle !== null && r.puzzle === puzzle && r.day !== today);
+  for (const result of parsed) {
+    const { slug, puzzle, outcome } = result;
+    const repeat = archive.results.find((r) => sameSeries(r, result) && puzzle !== null && r.puzzle === puzzle && r.day !== today);
     if (repeat) {
       repeats.push(repeat);
       continue;
     }
-    played.push(slug);
-    if (outcome !== null) filed.push({ slug, day: today, puzzle, outcome });
+    if (!played.includes(slug)) played.push(slug);
+    if (outcome !== null) filed.push({ slug, day: today, puzzle, outcome, ...(result.level && { level: result.level }) });
   }
-  const replaced = (r: Filed) => filed.some((f) => f.slug === r.slug && f.day === r.day);
+  const replaced = (r: Filed) => filed.some((f) => sameSeries(f, r) && f.day === r.day);
   return {
     archive: { ...archive, results: [...archive.results.filter((r) => !replaced(r)), ...filed] },
     filed,
@@ -116,12 +124,14 @@ const scores = (results: Filed[]) => results.map((r) => r.outcome).filter((o): o
 
 export function isRecord(results: Filed[], result: Filed): boolean {
   if (result.outcome === "lost") return false;
-  const earlier = results.filter((r) => r.slug === result.slug && r.day < result.day);
-  return earlier.length >= 3 && result.outcome < Math.min(...scores(earlier));
+  const earlier = results.filter((r) => sameSeries(r, result) && r.day < result.day);
+  const solved = scores(earlier);
+  return earlier.length >= 3 && solved.length > 0 && compareScores(result.slug, result.outcome, bestOf(result.slug, solved)) < 0;
 }
 
 export interface GameRecord {
   slug: string;
+  level?: string;
   played: number;
   solved: number;
   best: number | null;
@@ -129,15 +139,17 @@ export interface GameRecord {
 }
 
 export function recordBook(results: Filed[]): GameRecord[] {
-  return [...new Set(results.map((r) => r.slug))]
-    .map((slug) => {
-      const own = results.filter((r) => r.slug === slug);
+  return results
+    .filter((r, index) => results.findIndex((other) => sameSeries(other, r)) === index)
+    .map(({ slug, level }) => {
+      const own = results.filter((r) => sameSeries(r, { slug, level }));
       const solved = scores(own);
       return {
         slug,
+        ...(level && { level }),
         played: own.length,
         solved: solved.length,
-        best: solved.length ? Math.min(...solved) : null,
+        best: solved.length ? bestOf(slug, solved) : null,
         average: solved.length ? solved.reduce((sum, n) => sum + n, 0) / solved.length : null,
       };
     })
@@ -146,9 +158,9 @@ export function recordBook(results: Filed[]): GameRecord[] {
 
 /** False when everything parsed is already filed or ticked, as with text left on the clipboard. */
 export function hasNews(archive: Archive, parsed: ParsedResult[], playedToday: string[]): boolean {
-  return parsed.some(({ slug, puzzle, outcome }) =>
-    outcome === null
-      ? !playedToday.includes(slug)
-      : !archive.results.some((r) => r.slug === slug && r.puzzle === puzzle && puzzle !== null),
+  return parsed.some((result) =>
+    result.outcome === null
+      ? !playedToday.includes(result.slug)
+      : !archive.results.some((r) => sameSeries(r, result) && r.puzzle === result.puzzle && result.puzzle !== null),
   );
 }

@@ -32,7 +32,7 @@ export async function drawFrontPage(stories: Filed[], date: string, streak: numb
   const right = WIDTH - MARGIN;
   const inner = WIDTH - MARGIN * 2;
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#e9e9e4";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Halftone sunrise, as on the site.
@@ -65,12 +65,12 @@ export async function drawFrontPage(stories: Filed[], date: string, streak: numb
   ctx.fillStyle = INK;
   ctx.font = `900 150px ${display}`;
   let y = 420;
-  for (const line of wrap(ctx, headline(lead), inner)) {
+  for (const line of wrap(ctx, headline(lead, stories), inner)) {
     ctx.fillText(line, MARGIN, y);
     y += 136;
   }
   ctx.font = `400 42px ${body}`;
-  ctx.fillText(`${nameOf(lead.slug)}: ${scoreLabel(lead)}`, MARGIN, y - 50);
+  ctx.fillText(`${nameOf(lead.slug, lead.level)}: ${scoreLabel(lead)}`, MARGIN, y - 50);
   y += 10;
 
   const room = Math.floor((HEIGHT - 190 - y) / 66);
@@ -78,7 +78,7 @@ export async function drawFrontPage(stories: Filed[], date: string, streak: numb
     ctx.fillStyle = INK;
     ctx.fillRect(MARGIN, y, inner, 2);
     ctx.font = `800 42px ${display}`;
-    ctx.fillText(nameOf(story.slug), MARGIN, y + 48);
+    ctx.fillText(nameOf(story.slug, story.level), MARGIN, y + 48);
     ctx.font = `400 34px ${body}`;
     ctx.textAlign = "right";
     ctx.fillText(scoreLabel(story), right, y + 47);

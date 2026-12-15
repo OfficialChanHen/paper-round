@@ -111,6 +111,24 @@ describe("records", () => {
     expect(recordBook(history)).toEqual([{ slug: "wordle", played: 3, solved: 2, best: 4, average: 4.5 }]);
   });
 
+  it("treats higher as better where the game does", () => {
+    const rounds = [30000, 41000, 35000].map((n, i) => filed("timeguessr", `2026-12-1${i}`, String(i), n));
+    expect(recordBook(rounds)[0].best).toBe(41000);
+    const best = filed("timeguessr", "2026-12-14", "9", 42000);
+    const worse = filed("timeguessr", "2026-12-14", "9", 20000);
+    expect(isRecord([...rounds, best], best)).toBe(true);
+    expect(isRecord([...rounds, worse], worse)).toBe(false);
+  });
+
+  it("keeps Pips levels in separate records and filings", () => {
+    const today = "2026-12-15";
+    const easy = { slug: "pips", puzzle: "88", outcome: 51, level: "Easy" };
+    const hard = { slug: "pips", puzzle: "88", outcome: 760, level: "Hard" };
+    const { archive } = fileResults(fileResults(emptyArchive, [easy], today).archive, [hard], today);
+    expect(recordBook(archive.results).map((r) => [r.level, r.best])).toEqual([["Easy", 51], ["Hard", 760]]);
+    expect(parseArchive(JSON.stringify(archive)).results).toEqual(archive.results);
+  });
+
   it("has no best for a game never solved", () => {
     expect(recordBook([history[1]])[0]).toMatchObject({ best: null, average: null });
   });

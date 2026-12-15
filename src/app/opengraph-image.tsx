@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { RolledPaper } from "@/components/RolledPaper";
+import { FoldedPaper } from "@/components/FoldedPaper";
 
 export const alt = "Paper Round: daily web puzzles, one morning round";
 export const size = { width: 1200, height: 630 };
@@ -70,7 +70,7 @@ export default async function OpengraphImage() {
             />
           ))}
           <div style={{ display: "flex", position: "absolute", left: 30, top: 30 }}>
-            <RolledPaper size={400} />
+            <FoldedPaper size={400} />
           </div>
         </div>
       </div>

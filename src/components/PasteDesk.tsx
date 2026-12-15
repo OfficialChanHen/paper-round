@@ -1,16 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { isRecord, type Filed, type Filing } from "@/lib/archive";
-import { byRank, headline, nameOf, pageNames, pageOf, scoreLabel } from "@/lib/headlines";
+import { useEffect, useId, useRef, useState } from "react";
+import { StoryTag } from "@/components/StoryTag";
+import { games } from "@/data/games";
+import type { Filing } from "@/lib/archive";
+import { byRank, headline, nameOf, pageOf, scoreLabel } from "@/lib/headlines";
 import { loadMotion, prefersReducedMotion } from "@/lib/motion";
-import { parseShareText, scoredSlugs } from "@/lib/share-text";
+import { parseShareText } from "@/lib/share-text";
 import { fileParsed, isNews } from "@/lib/store";
 
-const supported = scoredSlugs.map(nameOf).join(", ");
-
-const names = (slugs: string[]) => new Intl.ListFormat("en").format(slugs.map(nameOf));
+const names = (slugs: string[]) => new Intl.ListFormat("en").format(slugs.map((slug) => nameOf(slug)));
 
 async function readClipboard(): Promise<string> {
   try {
@@ -23,6 +22,7 @@ async function readClipboard(): Promise<string> {
 
 export function usePasteDesk() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const id = useId();
   const [filing, setFiling] = useState<Filing | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -62,37 +62,37 @@ export function usePasteDesk() {
   const dialog = (
     <dialog
       ref={dialogRef}
-      aria-labelledby="paste-desk-title"
+      aria-labelledby={`${id}-title`}
       onClick={(event) => event.target === event.currentTarget && close()}
       className="paste-desk m-auto w-[min(34rem,calc(100vw-2rem))] bg-transparent p-0 text-ink"
     >
       {filing ? (
-        <Extra filing={filing} onClose={close} onMore={open} />
+        <Extra id={id} filing={filing} onClose={close} onMore={open} />
       ) : (
         <form
-          className="news-card p-6 pt-8"
+          className="newspaper p-6 py-8"
           onSubmit={(event) => {
             event.preventDefault();
             if (!submit(text)) setError("No game found in that text. Use the game's Share button, then paste here.");
           }}
         >
-          <h2 id="paste-desk-title" className="font-display text-4xl font-black leading-none">
+          <h2 id={`${id}-title`} className="font-display text-4xl font-black leading-none">
             Paste your results
           </h2>
-          <label htmlFor="share-text" className="mt-4 block">
+          <label htmlFor={`${id}-text`} className="mt-4 block">
             Share text from one game or several
           </label>
           <textarea
-            id="share-text"
+            id={`${id}-text`}
             rows={6}
             value={text}
             onChange={(event) => setText(event.target.value)}
             aria-invalid={error !== ""}
-            aria-describedby="share-text-help"
-            className="mt-2 w-full rounded-md border-2 border-control bg-paper p-3 focus:border-cobalt"
+            aria-describedby={`${id}-help`}
+            className="mt-2 w-full rounded-md border-2 border-control bg-sheet p-3 focus:border-cobalt"
           />
-          <p id="share-text-help" role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-bold text-caution" : "text-ink-soft"}`}>
-            {error || `Scores are read for ${supported}. Other games are marked played.`}
+          <p id={`${id}-help`} role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-bold text-caution" : "text-ink-soft"}`}>
+            {error || `Works with all ${games.length} games on the list.`}
           </p>
           <div className="mt-5 flex flex-wrap justify-end gap-3">
             <button type="button" onClick={close} className="min-h-12 rounded-full border-2 border-ink px-6 font-bold hover:bg-ink hover:text-paper">
@@ -110,7 +110,7 @@ export function usePasteDesk() {
   return { open, dialog };
 }
 
-function Extra({ filing, onClose, onMore }: { filing: Filing; onClose: () => void; onMore: () => void }) {
+function Extra({ id, filing, onClose, onMore }: { id: string; filing: Filing; onClose: () => void; onMore: () => void }) {
   const paperRef = useRef<HTMLDivElement>(null);
   const [lead, ...rest] = byRank(filing.filed);
   const unscored = filing.played.filter((slug) => !filing.filed.some((r) => r.slug === slug));
@@ -134,28 +134,33 @@ function Extra({ filing, onClose, onMore }: { filing: Filing; onClose: () => voi
     };
   }, [frontPage]);
 
+  function readPaper() {
+    onClose();
+    document.getElementById("front-page")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
   return (
-    <div ref={paperRef} className="news-card p-6 pt-8">
+    <div ref={paperRef} className="newspaper p-6 py-8">
       {lead ? (
         <>
           <StoryTag result={lead} results={filing.archive.results} />
-          <h2 id="paste-desk-title" className="mt-3 font-display text-[clamp(2.75rem,11vw,4.5rem)] font-black leading-[0.88] break-words">
-            {headline(lead)}
+          <h2 id={`${id}-title`} className="mt-3 font-display text-[clamp(2.75rem,11vw,4.5rem)] font-black leading-[0.88] break-words">
+            {headline(lead, filing.archive.results)}
           </h2>
           <p className="mt-4 text-lg">
-            {nameOf(lead.slug)}: {scoreLabel(lead)}
+            {nameOf(lead.slug, lead.level)}: {scoreLabel(lead)}
           </p>
         </>
       ) : (
-        <h2 id="paste-desk-title" className="font-display text-4xl font-black leading-none">
+        <h2 id={`${id}-title`} className="font-display text-4xl font-black leading-none">
           {filing.played.length > 0 ? `${names(filing.played)} marked played` : "Old news"}
         </h2>
       )}
       {rest.length > 0 && (
         <ul className="mt-5 border-t border-rule">
           {rest.map((result) => (
-            <li key={result.slug} className="flex items-baseline justify-between gap-4 border-b border-rule py-2">
-              <span className="font-display text-xl font-extrabold">{headline(result)}</span>
+            <li key={`${result.slug}${result.level ?? ""}`} className="flex items-baseline justify-between gap-4 border-b border-rule py-2">
+              <span className="font-display text-xl font-extrabold">{headline(result, filing.archive.results)}</span>
               <span className="shrink-0 text-sm text-ink-soft">{scoreLabel(result)}</span>
             </li>
           ))}
@@ -175,22 +180,10 @@ function Extra({ filing, onClose, onMore }: { filing: Filing; onClose: () => voi
         <button type="button" onClick={onMore} className="min-h-12 rounded-full border-2 border-ink px-6 font-bold hover:bg-ink hover:text-paper">
           Paste another
         </button>
-        <Link href="/my-paper" onClick={onClose} className="flex min-h-12 items-center px-2 font-bold text-cobalt underline underline-offset-4">
-          See my paper
-        </Link>
+        <button type="button" onClick={readPaper} className="min-h-12 px-2 font-bold text-cobalt underline underline-offset-4">
+          Read the paper
+        </button>
       </div>
     </div>
-  );
-}
-
-export function StoryTag({ result, results }: { result: Filed; results: Filed[] }) {
-  const page = pageOf(result);
-  return (
-    <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-      <span className={page === "front" ? "bg-cobalt px-2 py-0.5 text-sheet" : page === "correction" ? "text-caution" : "text-ink-soft"}>
-        {pageNames[page]}
-      </span>
-      {isRecord(results, result) && <span className="bg-sunrise px-2 py-0.5 text-on-sunrise">Personal best</span>}
-    </p>
   );
 }

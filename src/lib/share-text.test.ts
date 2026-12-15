@@ -60,10 +60,63 @@ describe("parseShareText", () => {
     expect(found.map((r) => [r.slug, r.outcome])).toEqual([["wordle", 3], ["framed", 1], ["nerdle", 5]]);
   });
 
-  it("recognizes other games by name or link without inventing a score", () => {
-    expect(one("Tradle #900 3/6")).toEqual({ slug: "tradle", puzzle: null, outcome: null });
-    expect(one("I played https://contexto.me #700 and got it in 45 guesses.").slug).toBe("contexto");
+  it("marks a game played by name or link when no score can be read", () => {
+    expect(one("Tradle #900")).toEqual({ slug: "tradle", puzzle: null, outcome: null });
     expect(one("https://www.nytimes.com/games/wordle/index.html").outcome).toBeNull();
+  });
+
+  const samples: [string, string, string | null, number | "lost"][] = [
+    ["#Tradle #761 5/6\n🟩🟩🟨⬜⬜\nhttps://games.oec.world/en/tradle", "tradle", "761", 5],
+    ["#Flagle #773 (04.04.2024) X/6\n🟥🟥🟥\nhttps://www.flagle.io", "flagle", "773", "lost"],
+    ["#waffle807 5/5\n\n🟩🟩🟩🟩🟩\n\n🔥 streak: 1\nwafflegame.net", "waffle", "807", 5],
+    ["#waffle629 X/5\n\n💔 streak: 0\nwafflegame.net", "waffle", "629", "lost"],
+    ["I played contexto.me #556 and got it in 57 guesses.\n\n🟩🟩 11", "contexto", "556", 57],
+    ["Poople #423 6/5\n⬜⬜⬜⬜\n🟫🟫🟫🟫\n\nhttps://poople.io/", "poople", "423", 1],
+    ["[Bracket City]\nApril 30, 2025\n\nhttps://www.theatlantic.com/games/bracket-city/\n\nRank: 💼 (Power Broker)\n❌ Wrong guesses: 4\n\nTotal Score: 92.0", "bracket-city", "april302025", 92],
+    ["Queens #951 | 0:20 with no mistakes & no hints\nFirst 👑s: 🟥 🟪 🟧\nlnkd.in/queens.", "queens", "951", 20],
+    ["Queens #561\n1:42 👑\nlnkd.in/queens.", "queens", "561", 102],
+    ["Queens Nr. 323 | 0:58 und fehlerfrei\nlnkd.in/queens.", "queens", "323", 58],
+    ["Zip #210 | 0:23 🏁\nWith 1 backtrack 🛑\nlnkd.in/zip.", "zip", "210", 23],
+    ["Tango #380 | 0:58 and flawless 🌗\nlnkd.in/tango.", "tango", "380", 58],
+    ["I solved the daily Clues by Sam (Sep 9th 2025) in 05:46\n🟩🟩🟩🟩\nhttps://cluesbysam.com", "clues-by-sam", "sep9th2025", 6],
+    ["I solved the daily #CluesBySam, Oct 17th 2026 (Tricky), in less than 20 minutes\n🟩🟩🟡🟩", "clues-by-sam", "oct17th2026", 20],
+    ["THE CASE OF THE PENCIL\nMurdle for 12/8/2023\n\n👤🔪🏡     🕰️\n✅✅✅     3️⃣:2️⃣0️⃣\n\n⚖️\n👤\n\nhttps://murdle.com", "murdle", "12/8/2023", 200],
+    ["Murdle for 10/31/2023\n\n👤🔪🏡❓     🕰\n✅✅❌✅     3️⃣:1️⃣7️⃣\n\n⚖️\n❌\n\nhttps://murdle.com", "murdle", "10/31/2023", "lost"],
+    ["🌎 Nov 10, 2026 🌍\n🔥 2 | Avg. Guesses: 9\n⬜⬜🟧🟨🟨🟨🟧🟧\n🟥🟩 = 10\n\nhttps://globle-game.com\n#globle", "globle", "nov102026", 10],
+    ["#travle #484 +0 (Perfect)\n✅✅✅✅\nhttps://travle.earth", "travle", "484", 0],
+    ["#travle #484 (4 away)\n🟧🟧🟥\nhttps://travle.earth", "travle", "484", "lost"],
+    ["TimeGuessr #268 33,990/50,000\n🌎🟩⬛️⬛️ 📅🟩⬛⬛\nhttps://timeguessr.com", "timeguessr", "268", 33990],
+    ["TimeGuessr #1222 — 41,561/50,000\n\n1️⃣ 🏆9,258 · 📅 4y · 🌍 1.4km", "timeguessr", "1222", 41561],
+    ["Krillion #119 🦐\n265\n\n🦑🏮🐟⬛🦑⬛🐟\n\nhttps://krillion.io", "krillion", "119", 265],
+    ["⚾️ Immaculate Grid 954 7/9:\nRarity: 412\n🟩🟩⬜️", "immaculate-grid", "954", 7],
+    ["catfishing.net\n#831 - 8.5/10 🎉\n🐈🐈🐈🥚🐟", "catfishing", "831", 8.5],
+    ["I got a score of 2952 on today's Chronophoto: 1/4/2024\nRound 1: 290 https://www.chronophoto.app/daily.html", "chronophoto", "1/4/2024", 2952],
+    ["Poeltl #2 - 3/8\n\n⬛⬛🟩⬛🟨🟨⬛🟨", "poeltl", "2", 3],
+    ["RNGdle 🎲 111883\n\n🟧 ANOMALY • Top 4%\n\n🟦 🏰 Contiguous Full House\n+13 more\n\n41 731 EP\nhttps://rngdle.com/", "rngdle", "111883", 41731],
+    ["Spelling Bee\nGenius 🐝\n142 points, 31 words", "spelling-bee", null, 1],
+    ["I got to Amazing in today's Spelling Bee!", "spelling-bee", null, 2],
+  ];
+  it.each(samples)("reads %j", (text, slug, puzzle, outcome) => {
+    expect(one(text)).toEqual({ slug, puzzle, outcome });
+  });
+
+  it("keeps each Pips level apart", () => {
+    expect(parseShareText("Pips #88 Easy 🟢\n0:51\nPips #88 Hard 🔴\n12:40")).toEqual([
+      { slug: "pips", puzzle: "88", outcome: 51, level: "Easy" },
+      { slug: "pips", puzzle: "88", outcome: 760, level: "Hard" },
+    ]);
+  });
+
+  it("prefers the newer puzzle when a game is pasted twice", () => {
+    expect(one("Wordle 1,700 3/6\nWordle 1,701 5/6")).toEqual({ slug: "wordle", puzzle: "1701", outcome: 5 });
+  });
+
+  it("does not count Globle: Capitals as Globle", () => {
+    expect(parseShareText("🌎 Nov 10, 2026 🌍\n🟥🟩 = 10\n\nhttps://globle-capitals.com")).toEqual([]);
+  });
+
+  it("ignores a Paper Round share, which may be someone else's", () => {
+    expect(parseShareText("Paper Round, December 15\nWordle never saw it coming\n\n📰 Wordle 3/6")).toEqual([]);
   });
 
   it("ignores text that isn't a result", () => {

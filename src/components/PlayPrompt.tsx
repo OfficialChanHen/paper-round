@@ -5,7 +5,7 @@ import type { Game } from "@/data/games";
 interface PlayPromptProps {
   game: Game;
   onMarkPlayed: () => void;
-  onPasteScore?: () => void;
+  onPasteScore: () => void;
   onDismiss: () => void;
 }
 
@@ -30,23 +30,17 @@ export function PlayPrompt({ game, onMarkPlayed, onPasteScore, onDismiss }: Play
         <button
           type="button"
           onClick={onMarkPlayed}
-          className={
-            onPasteScore
-              ? "min-h-11 rounded-full border-2 border-paper px-4 font-bold hover:bg-paper hover:text-ink"
-              : "min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press"
-          }
+          className="min-h-11 rounded-full border-2 border-paper px-4 font-bold hover:bg-paper hover:text-ink"
         >
           Mark played
         </button>
-        {onPasteScore && (
-          <button
-            type="button"
-            onClick={onPasteScore}
-            className="min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press"
-          >
-            Paste score
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onPasteScore}
+          className="min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press"
+        >
+          Paste score
+        </button>
       </div>
     </div>
   );

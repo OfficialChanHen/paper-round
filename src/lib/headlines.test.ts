@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { byRank, headline, pageOf, scoreLabel } from "./headlines";
+import { games } from "../data/games";
+import { byRank, formatValue, headline, pageOf, report, scoreLabel, shortScore } from "./headlines";
+import { scoredSlugs } from "./share-text";
+import { hasScale } from "./scales";
 import type { Filed } from "./archive";
 
 const r = (slug: string, outcome: Filed["outcome"], day = "2026-12-15"): Filed => ({ slug, day, puzzle: null, outcome });
@@ -22,11 +25,65 @@ describe("scoreLabel", () => {
   });
 });
 
+describe("every listed game", () => {
+  it("has a share format and a scale", () => {
+    expect([...scoredSlugs].sort()).toEqual(games.map((g) => g.slug).sort());
+    expect(scoredSlugs.filter((slug) => !hasScale(slug))).toEqual([]);
+  });
+});
+
+describe("other measures", () => {
+  it("labels times, points, ranks and par", () => {
+    expect(scoreLabel(r("queens", 102))).toBe("Solved in 1:42");
+    expect(scoreLabel(r("clues-by-sam", 6))).toBe("Within 6 minutes");
+    expect(scoreLabel(r("timeguessr", 41561))).toBe("41,561 of 50,000 points");
+    expect(scoreLabel(r("spelling-bee", 1))).toBe("Genius");
+    expect(scoreLabel(r("poople", 0))).toBe("Shortest path");
+    expect(scoreLabel(r("travle", 1))).toBe("1 extra guess");
+    expect(scoreLabel({ ...r("pips", 51), level: "Easy" })).toBe("Solved in 0:51");
+  });
+
+  it("ranks high scores first where higher is better", () => {
+    expect([48000, 35000, 9000].map((n) => pageOf(r("timeguessr", n)))).toEqual(["front", "two", "back"]);
+  });
+
+  it("shortens scores for share text", () => {
+    expect(shortScore(r("wordle", 3))).toBe("3/6");
+    expect(shortScore(r("wordle", "lost"))).toBe("X/6");
+    expect(shortScore(r("connections", "lost"))).toBe("not solved");
+    expect(shortScore(r("queens", 102))).toBe("1:42");
+    expect(shortScore(r("strands", 2))).toBe("2 hints");
+  });
+
+  it("formats averages", () => {
+    expect(formatValue("wordle", 4.25)).toBe("4.3");
+    expect(formatValue("queens", 61.6)).toBe("1:02");
+    expect(formatValue("rngdle", 1284)).toBe("1,284");
+  });
+});
+
+describe("report", () => {
+  const past = [4, 5, 3].map((n, i) => r("wordle", n, `2026-12-1${i}`));
+  it("only states facts from the record", () => {
+    const today = r("wordle", 2);
+    expect(report(today, [...past, today])).toBe("2 of 6 guesses. A new personal best. Solved 4 of 4 so far.");
+    const first = r("framed", "lost");
+    expect(report(first, [first])).toBe("Not solved. The first result on file.");
+  });
+});
+
 describe("headline", () => {
   it("names the game and stays the same for the same day", () => {
     const story = r("framed", 1);
     expect(headline(story)).toContain("Framed");
     expect(headline(story)).toBe(headline({ ...story }));
+  });
+
+  it("never repeats a line within one edition, and keeps earlier lines when stories are added", () => {
+    const day = ["wordle", "nerdle", "quordle", "bandle", "flagle"].map((slug) => r(slug, 2));
+    const printed = day.map((story) => headline(story, day).replace(/Wordle|Nerdle|Quordle|Bandle|Flagle/, "_"));
+    expect(new Set(printed).size).toBe(5);
+    expect(headline(day[1], day.slice(0, 2))).toBe(headline(day[1], day));
   });
 
   it("varies between days", () => {

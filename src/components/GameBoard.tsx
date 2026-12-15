@@ -12,9 +12,7 @@ import { categories, games, type Game, type Pattern } from "@/data/games";
 import { site } from "@/data/site";
 import { roundProgress, toggleFavorite, togglePlayed } from "@/lib/daily-state";
 import { loadMotion, motionIfReady, prefersReducedMotion, type FlipState } from "@/lib/motion";
-import { deliveryStreak } from "@/lib/archive";
-import { scoreLabel } from "@/lib/headlines";
-import { scoredSlugs } from "@/lib/share-text";
+import { scoreLabel, shortScore } from "@/lib/headlines";
 import { matchesQuery } from "@/lib/search";
 import { updateState, useArchive, useDailyState } from "@/lib/store";
 import { setUrlFilters, useUrlFilters } from "@/lib/url-filters";
@@ -28,6 +26,17 @@ interface Section {
   id: string;
   title: string;
   games: Game[];
+}
+
+function Dice({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
+      <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+    </svg>
+  );
 }
 
 export function GameBoard() {
@@ -47,10 +56,13 @@ export function GameBoard() {
   const played = new Set(saved?.played ?? []);
   const favorites = new Set(saved?.favorites ?? []);
   const hidden = new Set(saved?.hidden ?? []);
-  const scores = new Map(
-    filed?.archive.results.filter((r) => r.day === filed.today).map((r) => [r.slug, scoreLabel(r)]),
-  );
-  const streak = filed ? deliveryStreak(filed.archive.days, filed.today).count : 0;
+  const scores = new Map<string, string>();
+  for (const result of filed?.archive.results ?? []) {
+    if (result.day !== filed?.today) continue;
+    const label = result.level ? `${result.level} ${shortScore(result)}` : scoreLabel(result);
+    const earlier = scores.get(result.slug);
+    scores.set(result.slug, earlier ? `${earlier}, ${label}` : label);
+  }
   const view = useView(saved);
   const progress = saved ? roundProgress(saved, slugs) : null;
   const shown = games.filter((game) => !hidden.has(game.slug));
@@ -173,7 +185,7 @@ export function GameBoard() {
 
   return (
     <div data-board={entered ? "ready" : "pending"}>
-      <div className="flex flex-col gap-6 pb-10 sm:flex-row sm:items-end sm:justify-between">
+      <div className={`flex flex-col gap-6 pt-4 pb-3 sm:pt-10 sm:pb-10 sm:flex-row sm:items-end sm:justify-between ${playedCount === 0 ? "max-sm:hidden" : ""}`}>
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
           {allDone && (
             <p
@@ -184,11 +196,10 @@ export function GameBoard() {
               Round complete
             </p>
           )}
-          <p className="text-lg text-ink-soft" aria-live="polite">
+          <p className="text-sm text-ink-soft sm:text-lg" aria-live="polite">
             {allDone
               ? `All ${total} played today. New puzzles after midnight.`
               : `${playedCount} of ${total} played today`}
-            {streak > 1 && `, ${streak}-day delivery streak`}
           </p>
           <div
             role="progressbar"
@@ -196,7 +207,7 @@ export function GameBoard() {
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={playedCount}
-            className="mt-2 h-3 overflow-hidden rounded-full bg-cobalt-wash"
+            className="mt-1 h-2 overflow-hidden sm:mt-2 sm:h-3 rounded-full bg-cobalt-wash"
           >
             <div
               className="h-full origin-left rounded-full bg-cobalt transition-transform duration-300 ease-out motion-reduce:transition-none"
@@ -204,63 +215,61 @@ export function GameBoard() {
             />
           </div>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+        <button
+          type="button"
+          onClick={surpriseMe}
+          disabled={unplayed.length === 0}
+          className="flex min-h-14 shrink-0 items-center justify-center gap-3 max-sm:hidden rounded-full bg-sunrise px-7 text-lg font-bold text-on-sunrise transition-[background-color,transform] duration-150 hover:bg-sunrise-press active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-soft"
+        >
+          <Dice className="size-6" />
+          Surprise me
+          <span className="sr-only"> (opens a random unplayed game in a new tab)</span>
+        </button>
+      </div>
+
+      <div className={`flex flex-col gap-3 sm:mt-0 sm:gap-4 sm:border-y sm:border-rule sm:py-5 lg:flex-row lg:items-center ${playedCount === 0 ? "mt-5" : ""}`}>
+        <div className="flex gap-2 lg:w-80">
+          <div role="search" className="relative min-w-0 flex-1">
+            <label htmlFor="game-search" className="sr-only">
+              Search games
+            </label>
+            <input
+              ref={searchRef}
+              id="game-search"
+              type="search"
+              value={filters.q}
+              onChange={(event) => setUrlFilters({ ...filters, q: event.target.value })}
+              onKeyDown={(event) => event.key === "Escape" && setUrlFilters({ ...filters, q: "" })}
+              placeholder="Search games"
+              autoComplete="off"
+              className="min-h-12 w-full rounded-full border-2 border-control bg-sheet px-4 sm:px-5 sm:pr-12 placeholder:text-ink-soft focus:border-cobalt"
+            />
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded border border-rule px-1.5 text-sm text-ink-soft sm:block"
+            >
+              /
+            </kbd>
+          </div>
           <button
             type="button"
             onClick={surpriseMe}
             disabled={unplayed.length === 0}
-            className="flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-sunrise px-7 text-lg font-bold text-on-sunrise transition-[background-color,transform] duration-150 hover:bg-sunrise-press active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-soft"
+            className="flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-sunrise px-4 font-bold text-on-sunrise active:scale-[0.97] disabled:bg-rule disabled:text-ink-soft sm:hidden"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
-              <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" />
-              <circle cx="12" cy="12" r="1.3" fill="currentColor" />
-            </svg>
+            <Dice className="size-5" />
             Surprise me
             <span className="sr-only"> (opens a random unplayed game in a new tab)</span>
           </button>
-          <button
-            type="button"
-            onClick={desk.open}
-            className="min-h-14 shrink-0 rounded-full border-2 border-ink px-7 text-lg font-bold transition-transform duration-150 hover:bg-ink hover:text-paper active:scale-[0.97]"
-          >
-            Paste a score
-          </button>
         </div>
-      </div>
-
-      <div className="flex flex-col gap-4 border-y border-rule py-5 lg:flex-row lg:items-center">
-        <div role="search" className="relative lg:w-80">
-          <label htmlFor="game-search" className="sr-only">
-            Search games
-          </label>
-          <input
-            ref={searchRef}
-            id="game-search"
-            type="search"
-            value={filters.q}
-            onChange={(event) => setUrlFilters({ ...filters, q: event.target.value })}
-            onKeyDown={(event) => event.key === "Escape" && setUrlFilters({ ...filters, q: "" })}
-            placeholder="Search games"
-            autoComplete="off"
-            className="min-h-12 w-full rounded-full border-2 border-control bg-sheet px-5 pr-12 placeholder:text-ink-soft focus:border-cobalt"
-          />
-          <kbd
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded border border-rule px-1.5 text-sm text-ink-soft sm:block"
-          >
-            /
-          </kbd>
-        </div>
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter by category" className="category-strip flex gap-2 sm:flex-wrap">
           {[{ id: "all", label: "All" }, ...categories].map((option) => (
             <button
               key={option.id}
               type="button"
               aria-pressed={filters.cat === option.id}
               onClick={() => setUrlFilters({ ...filters, cat: option.id })}
-              className="min-h-11 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="min-h-11 shrink-0 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
               {option.label}
             </button>
@@ -321,10 +330,10 @@ export function GameBoard() {
       )}
 
       {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-12">
+        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 sm:mt-12">
           <h2
             id={`sec-${section.id}`}
-            className="mb-5 flex items-baseline gap-3 border-b-4 border-ink pb-2 font-display text-3xl font-black sm:text-4xl"
+            className="mb-2 flex items-baseline sm:mb-5 gap-3 border-b-4 border-ink pb-2 font-display text-3xl font-black sm:text-4xl"
           >
             <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
@@ -358,7 +367,7 @@ export function GameBoard() {
         <PlayPrompt
           game={promptGame}
           onMarkPlayed={() => markPlayed(promptGame.slug)}
-          onPasteScore={scoredSlugs.includes(promptGame.slug) ? desk.open : undefined}
+          onPasteScore={desk.open}
           onDismiss={() => setPromptSlug(null)}
         />
       )}
