@@ -1,5 +1,5 @@
-import type { Filed } from "./archive";
-import { byRank, headline, nameOf, scoreLabel } from "./headlines";
+import { fitRows, type Edition } from "./edition";
+import { nameOf, scoreLabel } from "./headlines";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -18,7 +18,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 }
 
 /** Draws the day's paper on the device. Scores only, so it never spoils an answer. */
-export async function drawFrontPage(stories: Filed[], date: string, streak: number, host: string): Promise<File> {
+export async function drawFrontPage(edition: Edition, date: string, streak: number, host: string): Promise<File> {
   const style = getComputedStyle(document.documentElement);
   const display = style.getPropertyValue("--font-big-shoulders") || "sans-serif";
   const body = style.getPropertyValue("--font-atkinson") || "sans-serif";
@@ -61,20 +61,23 @@ export async function drawFrontPage(stories: Filed[], date: string, streak: numb
     ctx.textAlign = "left";
   }
 
-  const [lead, ...rest] = byRank(stories);
   ctx.fillStyle = INK;
   ctx.font = `900 150px ${display}`;
   let y = 420;
-  for (const line of wrap(ctx, headline(lead, stories), inner)) {
+  for (const line of wrap(ctx, edition.title ?? "", inner)) {
     ctx.fillText(line, MARGIN, y);
     y += 136;
   }
   ctx.font = `400 42px ${body}`;
-  ctx.fillText(`${nameOf(lead.slug, lead.level)}: ${scoreLabel(lead)}`, MARGIN, y - 50);
-  y += 10;
+  for (const line of wrap(ctx, edition.summary, inner)) {
+    ctx.fillText(line, MARGIN, y - 50);
+    y += 56;
+  }
+  y -= 46;
 
-  const room = Math.floor((HEIGHT - 190 - y) / 66);
-  for (const story of rest.slice(0, Math.max(0, room))) {
+  const room = Math.floor((HEIGHT - 120 - y) / 66);
+  const { shown, more } = fitRows(edition.rest.length, Math.max(0, room));
+  for (const story of edition.rest.slice(0, shown)) {
     ctx.fillStyle = INK;
     ctx.fillRect(MARGIN, y, inner, 2);
     ctx.font = `800 42px ${display}`;
@@ -84,6 +87,12 @@ export async function drawFrontPage(stories: Filed[], date: string, streak: numb
     ctx.fillText(scoreLabel(story), right, y + 47);
     ctx.textAlign = "left";
     y += 66;
+  }
+  if (more > 0) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(MARGIN, y, inner, 2);
+    ctx.font = `400 34px ${body}`;
+    ctx.fillText(`and ${more} more`, MARGIN, y + 47);
   }
 
   ctx.fillStyle = INK;

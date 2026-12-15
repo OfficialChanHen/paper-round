@@ -7,14 +7,16 @@ import { StoryTag } from "@/components/StoryTag";
 import { StreetPicture } from "@/components/StreetPicture";
 import { games } from "@/data/games";
 import { site } from "@/data/site";
-import { deliveryStreak, recordBook, type Filed } from "@/lib/archive";
+import { deliveryStreak, emptyArchive, recordBook, type Filed } from "@/lib/archive";
+import { makeEdition } from "@/lib/edition";
 import { roundProgress } from "@/lib/daily-state";
-import { byRank, formatValue, headline, nameOf, report, scoreLabel, unitOf } from "@/lib/headlines";
+import { formatValue, headline, nameOf, report, scoreLabel, shortScore, unitOf } from "@/lib/headlines";
 import { shareCard } from "@/lib/share-card";
 import { useArchive, useDailyState } from "@/lib/store";
 
 const slugs = games.map((game) => game.slug);
 const BRIEFS = 3;
+const RECORDS = 6;
 
 const longDate = (day: string) =>
   new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
@@ -47,30 +49,52 @@ function Stories({ stories, results, className }: { stories: Filed[]; results: F
   );
 }
 
+/** The rest of the day's results, set small like the sports scores. */
+function Scores({ stories }: { stories: Filed[] }) {
+  return (
+    <section aria-labelledby="more-scores">
+      <h2 id="more-scores" className="font-display text-3xl font-black sm:text-4xl">
+        More scores
+      </h2>
+      <ul className="mt-3 gap-x-8 border-t-2 border-ink sm:columns-2 lg:columns-3">
+        {stories.map((story) => (
+          <li key={`${story.slug}${story.level ?? ""}`} className="flex break-inside-avoid items-baseline justify-between gap-3 border-b border-rule py-1.5">
+            <span className="font-display text-lg font-extrabold">{nameOf(story.slug, story.level)}</span>
+            <span className={`text-right tabular-nums ${story.outcome === "lost" ? "font-bold text-caution" : ""}`}>{shortScore(story)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function FrontPage() {
   const filed = useArchive();
   const saved = useDailyState();
   const desk = usePasteDesk();
   const [chosen, setChosen] = useState<string | null>(null);
   const [unfolded, setUnfolded] = useState(false);
+  const [allRecords, setAllRecords] = useState(false);
 
-  const archive = filed?.archive ?? { results: [], days: [] };
+  const archive = filed?.archive ?? emptyArchive;
   const today = filed?.today ?? "2026-01-01";
-  const editions = [...new Set([...archive.results.map((r) => r.day), today])].sort();
+  const editions = [...new Set([...archive.results.map((r) => r.day), ...Object.keys(archive.complete), today])].sort();
   const day = chosen && editions.includes(chosen) ? chosen : today;
   const index = editions.indexOf(day);
-  const stories = byRank(archive.results.filter((r) => r.day === day));
-  const [lead, ...rest] = stories;
   const records = recordBook(archive.results);
   const round = saved ? roundProgress(saved, slugs) : null;
+  const complete = day === today ? (round?.done ? round.total : undefined) : archive.complete[day];
+  const stories = archive.results.filter((r) => r.day === day);
+  const edition = makeEdition(stories, complete);
+  const { lead, rest } = edition;
   const progress = day !== today ? 1 : round && round.total ? round.played / round.total : 0;
   // True before hydration too, so the first paint already says what the site is.
   const newcomer = archive.results.length === 0 && archive.days.length === 0;
-  const edition = archive.days.filter((d) => d <= day).length;
+  const issue = archive.days.filter((d) => d <= day).length;
 
   return (
     <div id="front-page" className="paper-stack mt-4 sm:mt-10">
-      <div className="newspaper px-5 pt-4 pb-5 sm:px-10 sm:pt-8 sm:pb-9">
+      <div data-special={complete ? "" : undefined} className="newspaper px-5 pt-4 pb-5 sm:px-10 sm:pt-8 sm:pb-9">
         <h1 className="text-center font-display pb-[0.08em] text-[clamp(2.5rem,12.4vw,7.5rem)] font-black leading-[0.95] whitespace-nowrap">
           The Daily Round
         </h1>
@@ -80,7 +104,7 @@ export function FrontPage() {
               newcomer ? "max-sm:hidden" : ""
             } ${filed ? "" : "invisible"}`}
           >
-            <p className="text-sm whitespace-nowrap sm:text-base">{edition > 0 ? `No. ${edition}` : "First edition"}</p>
+            <p className="text-sm whitespace-nowrap sm:text-base">{issue > 0 ? `No. ${issue}` : "First edition"}</p>
             <div className="flex items-center">
               {editions.length > 1 && (
                 <button type="button" aria-label="Older paper" onClick={() => setChosen(editions[index - 1])} disabled={index === 0} className={turn}>
@@ -111,6 +135,19 @@ export function FrontPage() {
                   <span className="max-sm:hidden">{report(lead, archive.results)}</span>
                 </p>
               </div>
+            ) : complete ? (
+              <div>
+                <p className="flex text-sm font-bold">
+                  <span className="bg-sunrise px-2 py-0.5 text-on-sunrise">Special edition</span>
+                </p>
+                <h2 className="mt-2 font-display text-4xl font-black leading-[0.87] sm:mt-3 sm:text-[clamp(2.75rem,8vw,5.25rem)]">
+                  {edition.title}
+                </h2>
+                <p className="mt-2 sm:mt-4 sm:text-lg">
+                  {edition.summary}
+                  {rest.length === 0 && day === today && " Paste your results to print the scores."}
+                </p>
+              </div>
             ) : (
               <div>
                 <h2 className="font-display text-4xl font-black leading-[0.9] sm:text-[clamp(2.75rem,8vw,5.25rem)] sm:leading-[0.87]">
@@ -124,7 +161,7 @@ export function FrontPage() {
               </div>
             )}
             <div className={`${unfolded ? "" : "max-sm:hidden"} ${filed ? "" : "invisible"}`}>
-              <StreetPicture days={archive.days} day={day} today={today} progress={progress} />
+              <StreetPicture days={archive.days} day={day} today={today} progress={progress} complete={!!complete} />
             </div>
           </div>
 
@@ -138,7 +175,7 @@ export function FrontPage() {
 
           {unfolded && records.length > 0 && (
             <div id="below-the-fold" className="below-the-fold">
-              {rest.length > BRIEFS && <Stories stories={rest.slice(BRIEFS)} results={archive.results} className="border-b border-ink" />}
+              {rest.length > BRIEFS && <Scores stories={rest.slice(BRIEFS)} />}
               <section aria-labelledby="records" className="mt-6">
                 <h2 id="records" className="font-display text-3xl font-black sm:text-4xl">
                   Record book
@@ -153,7 +190,7 @@ export function FrontPage() {
                     </tr>
                   </thead>
                   <tbody className="tabular-nums">
-                    {records.map((record) => (
+                    {(allRecords ? records : records.slice(0, RECORDS)).map((record) => (
                       <tr key={`${record.slug}${record.level ?? ""}`} className="border-b border-rule">
                         <th scope="row" className="py-2">
                           <span className="block font-display text-xl font-black leading-none">{nameOf(record.slug, record.level)}</span>
@@ -168,6 +205,11 @@ export function FrontPage() {
                     ))}
                   </tbody>
                 </table>
+                {records.length > RECORDS && (
+                  <button type="button" aria-expanded={allRecords} onClick={() => setAllRecords(!allRecords)} className="mt-2 min-h-11 font-bold text-cobalt underline underline-offset-4">
+                    {allRecords ? "Show fewer records" : `Show all ${records.length} records`}
+                  </button>
+                )}
               </section>
             </div>
           )}
@@ -191,10 +233,10 @@ export function FrontPage() {
                 <span className="max-sm:sr-only"> the paper</span>
               </button>
             )}
-              {lead && (
+              {edition.title && (
                 <SharePaper
-                  text={shareCard({ stories, day, days: archive.days, url: site.url })}
-                  stories={stories}
+                  text={shareCard({ stories, day, days: archive.days, url: site.url, complete })}
+                  edition={edition}
                   date={longDate(day)}
                   streak={deliveryStreak(archive.days.filter((d) => d <= day), day).count}
                   host={new URL(site.url).host}

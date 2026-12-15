@@ -47,8 +47,8 @@ export function GameBoard() {
   const [entered, setEntered] = useState(false);
   const [promptSlug, setPromptSlug] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const stampRef = useRef<HTMLParagraphElement>(null);
-  const wasDone = useRef<boolean | null>(null);
+  const [wasDone, setWasDone] = useState<boolean | null>(null);
+  const [finished, setFinished] = useState(false);
   const pendingFlip = useRef<FlipState | null>(null);
   const pendingPlay = useRef<string | null>(null);
   const leftPage = useRef(false);
@@ -138,20 +138,17 @@ export function GameBoard() {
     motion.Flip.from(state, { targets: "[data-flip-id]", duration: 0.3, ease: "power2.inOut" });
   }, [saved]);
 
-  // Celebrate only a round finished in this visit, not one restored from storage.
-  const hydrated = saved !== null;
-  useEffect(() => {
-    const was = wasDone.current;
-    wasDone.current = hydrated ? allDone : null;
-    if (was !== false || !allDone || prefersReducedMotion()) return;
-    loadMotion().then(({ gsap }) => {
-      gsap.fromTo(
-        stampRef.current,
-        { scale: 2.2, rotate: -18, opacity: 0 },
-        { scale: 1, rotate: -6, opacity: 1, duration: 0.35, ease: "back.out(1.8)" },
-      );
-    });
-  }, [allDone, hydrated]);
+  // Announce only a round finished in this visit, not one restored from storage.
+  const doneNow = saved ? allDone : null;
+  if (doneNow !== wasDone) {
+    setWasDone(doneNow);
+    setFinished(wasDone === false && doneNow === true);
+  }
+
+  function readSpecial() {
+    setFinished(false);
+    document.getElementById("front-page")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
 
   function onToggleFavorite(slug: string) {
     pendingFlip.current = motionIfReady()?.Flip.getState("[data-flip-id]") ?? null;
@@ -187,15 +184,6 @@ export function GameBoard() {
     <div data-board={entered ? "ready" : "pending"}>
       <div className={`flex flex-col gap-6 pt-4 pb-3 sm:pt-10 sm:pb-10 sm:flex-row sm:items-end sm:justify-between ${playedCount === 0 ? "max-sm:hidden" : ""}`}>
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
-          {allDone && (
-            <p
-              ref={stampRef}
-              aria-hidden="true"
-              className="mb-3 inline-block -rotate-6 rounded-md border-4 border-cobalt px-4 py-1 font-display text-3xl font-black text-cobalt"
-            >
-              Round complete
-            </p>
-          )}
           <p className="text-sm text-ink-soft sm:text-lg" aria-live="polite">
             {allDone
               ? `All ${total} played today. New puzzles after midnight.`
@@ -370,6 +358,25 @@ export function GameBoard() {
           onPasteScore={desk.open}
           onDismiss={() => setPromptSlug(null)}
         />
+      )}
+      {finished && (
+        <div
+          role="region"
+          aria-label="Special edition"
+          className="play-prompt fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-md bg-ink p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-paper shadow-lg"
+        >
+          <p role="status" className="min-w-40 flex-1 font-bold">
+            Round complete. The special edition is out.
+          </p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setFinished(false)} className="min-h-11 rounded-full border-2 border-paper px-4 font-bold hover:bg-paper hover:text-ink">
+              Later
+            </button>
+            <button type="button" onClick={readSpecial} className="min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press">
+              Read it
+            </button>
+          </div>
+        </div>
       )}
       {desk.dialog}
     </div>

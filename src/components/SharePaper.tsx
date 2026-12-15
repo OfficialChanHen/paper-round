@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Filed } from "@/lib/archive";
+import type { Edition } from "@/lib/edition";
 import { drawFrontPage, shareOrSave } from "@/lib/share-image";
 
 interface SharePaperProps {
   text: string;
-  stories: Filed[];
+  edition: Edition;
   date: string;
   streak: number;
   host: string;
@@ -15,7 +15,7 @@ interface SharePaperProps {
 
 const outlined = "min-h-12 rounded-full border-2 border-ink px-5 font-bold hover:bg-ink hover:text-paper disabled:border-rule disabled:bg-transparent disabled:text-ink-soft";
 
-export function SharePaper({ text, stories, date, streak, host, className }: SharePaperProps) {
+export function SharePaper({ text, edition, date, streak, host, className }: SharePaperProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [image, setImage] = useState<File | null>(null);
   const [notice, setNotice] = useState("");
@@ -26,7 +26,7 @@ export function SharePaper({ text, stories, date, streak, host, className }: Sha
     setImage(null);
     dialogRef.current?.showModal();
     try {
-      setImage(await drawFrontPage(stories, date, streak, host));
+      setImage(await drawFrontPage(edition, date, streak, host));
     } catch {
       setNotice("This browser can't make the image, but the text still copies.");
     }

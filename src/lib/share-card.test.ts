@@ -28,6 +28,19 @@ describe("shareCard", () => {
     );
   });
 
+  it("leads with the special edition when the round is complete", () => {
+    const base = { day: "2026-12-15", days: ["2026-12-15"], url: "https://x.test", complete: 30 };
+    expect(shareCard({ ...base, stories: [wordle] }).split("\n").slice(0, 4)).toEqual([
+      "Paper Round, December 15",
+      "Full round delivered: all 30 games played",
+      "",
+      "📰 Wordle 3/6",
+    ]);
+    expect(shareCard({ ...base, stories: [] })).toBe(
+      "Paper Round, December 15\nFull round delivered: all 30 games played\n\n▫️▫️▫️▫️▫️▫️🏠\nhttps://x.test",
+    );
+  });
+
   it("is never read back as a score", () => {
     expect(parseShareText(text)).toEqual([]);
   });

@@ -9,6 +9,8 @@ import { loadMotion, prefersReducedMotion } from "@/lib/motion";
 import { parseShareText } from "@/lib/share-text";
 import { fileParsed, isNews } from "@/lib/store";
 
+const LISTED = 5;
+
 const names = (slugs: string[]) => new Intl.ListFormat("en").format(slugs.map((slug) => nameOf(slug)));
 
 async function readClipboard(): Promise<string> {
@@ -158,7 +160,7 @@ function Extra({ id, filing, onClose, onMore }: { id: string; filing: Filing; on
       )}
       {rest.length > 0 && (
         <ul className="mt-5 border-t border-rule">
-          {rest.map((result) => (
+          {rest.slice(0, LISTED).map((result) => (
             <li key={`${result.slug}${result.level ?? ""}`} className="flex items-baseline justify-between gap-4 border-b border-rule py-2">
               <span className="font-display text-xl font-extrabold">{headline(result, filing.archive.results)}</span>
               <span className="shrink-0 text-sm text-ink-soft">{scoreLabel(result)}</span>
@@ -166,6 +168,7 @@ function Extra({ id, filing, onClose, onMore }: { id: string; filing: Filing; on
           ))}
         </ul>
       )}
+      {rest.length > LISTED && <p className="mt-3">And {rest.length - LISTED} more in the paper.</p>}
       {lead && unscored.length > 0 && <p className="mt-4 text-ink-soft">Also marked played: {names(unscored)}.</p>}
       {!lead && unscored.length > 0 && <p className="mt-3 text-ink-soft">No score could be read from that text.</p>}
       {filing.repeats.length > 0 && (

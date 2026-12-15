@@ -17,9 +17,11 @@ export interface Archive {
   results: Filed[];
   /** Days with at least one game played, scored or not. */
   days: string[];
+  /** Finished rounds: the day, and how many games it had. */
+  complete: Record<string, number>;
 }
 
-export const emptyArchive: Archive = { results: [], days: [] };
+export const emptyArchive: Archive = { results: [], days: [], complete: {} };
 
 const isDay = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
@@ -41,6 +43,9 @@ export function parseArchive(raw: string | null): Archive {
     return {
       results: Array.isArray(data?.results) ? data.results.filter(isFiled) : [],
       days: Array.isArray(data?.days) ? data.days.filter(isDay) : [],
+      complete: Object.fromEntries(
+        Object.entries(data?.complete ?? {}).filter(([day, games]) => isDay(day) && Number.isInteger(games)),
+      ),
     };
   } catch {
     return emptyArchive;
@@ -81,6 +86,13 @@ export function fileResults(archive: Archive, parsed: ParsedResult[], today: str
 export function setDelivered(archive: Archive, day: string, delivered: boolean): Archive {
   if (archive.days.includes(day) === delivered) return archive;
   return { ...archive, days: delivered ? [...archive.days, day] : archive.days.filter((d) => d !== day) };
+}
+
+export function setComplete(archive: Archive, day: string, games: number | null): Archive {
+  const complete = { ...archive.complete };
+  if (games) complete[day] = games;
+  else delete complete[day];
+  return { ...archive, complete };
 }
 
 export function shiftDay(day: string, by: number): string {
@@ -157,10 +169,11 @@ export function recordBook(results: Filed[]): GameRecord[] {
 }
 
 /** False when everything parsed is already filed or ticked, as with text left on the clipboard. */
-export function hasNews(archive: Archive, parsed: ParsedResult[], playedToday: string[]): boolean {
-  return parsed.some((result) =>
-    result.outcome === null
-      ? !playedToday.includes(result.slug)
-      : !archive.results.some((r) => sameSeries(r, result) && r.puzzle === result.puzzle && result.puzzle !== null),
-  );
+export function hasNews(archive: Archive, parsed: ParsedResult[], playedToday: string[], today: string): boolean {
+  return parsed.some((result) => {
+    const played = playedToday.includes(result.slug);
+    if (result.outcome === null) return !played;
+    const held = archive.results.find((r) => sameSeries(r, result) && r.puzzle === result.puzzle && result.puzzle !== null);
+    return !held || (held.day === today && !played);
+  });
 }

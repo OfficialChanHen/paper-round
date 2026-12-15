@@ -2,15 +2,18 @@ import { useSyncExternalStore } from "react";
 import {
   forToday,
   localDay,
+  roundProgress,
   msUntilMidnight,
   parseSaved,
   type SavedState,
 } from "./daily-state";
-import { emptyArchive, fileResults, hasNews, parseArchive, setDelivered, type Archive, type Filing } from "./archive";
+import { games } from "../data/games";
+import { emptyArchive, fileResults, hasNews, parseArchive, setComplete, setDelivered, type Archive, type Filing } from "./archive";
 import type { ParsedResult } from "./share-text";
 
 const KEY = "paper-round:v1";
 const ARCHIVE_KEY = "paper-round:archive:v1";
+const slugs = games.map((game) => game.slug);
 const listeners = new Set<() => void>();
 
 // Fallback when storage is blocked (some private modes throw on access).
@@ -113,7 +116,9 @@ export function useArchive(): ArchiveToday | null {
 function save(state: SavedState, archive: Archive, today: string) {
   writeRaw(KEY, JSON.stringify(state));
   const delivered = setDelivered(archive, today, state.playedOn === today && state.played.length > 0);
-  writeRaw(ARCHIVE_KEY, JSON.stringify(delivered));
+  const round = roundProgress(state, slugs);
+  const complete = state.playedOn === today && round.done ? round.total : null;
+  writeRaw(ARCHIVE_KEY, JSON.stringify(setComplete(delivered, today, complete)));
   emit();
 }
 
@@ -131,7 +136,8 @@ export function fileParsed(parsed: ParsedResult[]): Filing {
 }
 
 export function isNews(parsed: ParsedResult[]): boolean {
-  return hasNews(getArchiveSnapshot().archive, parsed, getSnapshot().played);
+  const { archive, today } = getArchiveSnapshot();
+  return hasNews(archive, parsed, getSnapshot().played, today);
 }
 
 export function clearArchive() {

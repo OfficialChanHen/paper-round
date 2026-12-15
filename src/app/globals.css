@@ -444,3 +444,18 @@ html[data-returning] .paper-body[data-loading] {
     mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 3rem), transparent);
   }
 }
+
+/* The special edition gets a second ink: a sunrise printed in dots behind the masthead. */
+.newspaper[data-special]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(11rem, 26vw, 20rem);
+  background: radial-gradient(circle, var(--sunrise) 0 2.4px, transparent 2.9px) 50% 0 / 8px 8px;
+  mask-image: radial-gradient(ellipse 55% 100% at 50% 0, #000 15%, transparent);
+  pointer-events: none;
+}
+
+.newspaper[data-special] > * {
+  position: relative;
+}

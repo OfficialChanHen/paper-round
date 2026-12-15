@@ -51,10 +51,11 @@ interface StreetPictureProps {
   today: string;
   /** Share of today's round played, from 0 to 1. The sun climbs with it. */
   progress: number;
+  complete: boolean;
 }
 
 /** The front page's photo: the last seven days as houses on the delivery route. */
-export function StreetPicture({ days, day, today, progress }: StreetPictureProps) {
+export function StreetPicture({ days, day, today, progress, complete }: StreetPictureProps) {
   const upTo = days.filter((d) => d <= day);
   const { count, rainDays } = deliveryStreak(upTo, day);
   const route = routeFor(count);
@@ -66,7 +67,12 @@ export function StreetPicture({ days, day, today, progress }: StreetPictureProps
   };
 
   return (
-    <figure>
+    <figure className="relative">
+      {complete && (
+        <p aria-hidden="true" className="absolute top-3 left-3 -rotate-6 border-4 border-cobalt bg-paper px-3 font-display text-2xl font-black text-cobalt">
+          Round complete
+        </p>
+      )}
       <svg viewBox="0 0 420 156" aria-hidden="true" className="w-full border border-ink">
         <defs>
           <pattern id="sky-dots" width="6" height="6" patternUnits="userSpaceOnUse">

@@ -6,12 +6,14 @@ interface Card {
   day: string;
   days: string[];
   url: string;
+  /** Number of games, when the round was finished. */
+  complete?: number;
 }
 
 const marks: Record<Page, string> = { front: "📰", two: "📄", back: "🗞️", correction: "❌" };
 
 /** A spoiler-free summary to paste into a chat. */
-export function shareCard({ stories, day, days, url }: Card): string {
+export function shareCard({ stories, day, days, url, complete }: Card): string {
   const ranked = byRank(stories);
   const date = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
   const upTo = days.filter((d) => d <= day);
@@ -21,8 +23,8 @@ export function shareCard({ stories, day, days, url }: Card): string {
     .join("");
   return [
     `Paper Round, ${date}`,
-    headline(ranked[0], stories),
-    "",
+    complete ? `Full round delivered: all ${complete} games played` : headline(ranked[0], stories),
+    ...(ranked.length > 0 ? [""] : []),
     ...ranked.map((story) => `${marks[pageOf(story)]} ${nameOf(story.slug, story.level)} ${shortScore(story)}`),
     "",
     count > 1 ? `${street} ${count}-day streak` : street,

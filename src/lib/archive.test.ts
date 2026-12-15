@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  deliveryStreak, emptyArchive, fileResults, hasNews, isRecord, parseArchive, recordBook, routeFor, setDelivered, shiftDay,
+  deliveryStreak, emptyArchive, fileResults, hasNews, isRecord, parseArchive, recordBook, routeFor, setComplete, setDelivered, shiftDay,
   type Archive, type Filed,
 } from "./archive";
 
@@ -15,8 +15,8 @@ describe("parseArchive", () => {
 
   it("keeps valid entries and drops malformed ones", () => {
     const good = filed("wordle", "2026-12-15", "12", 3);
-    const raw = JSON.stringify({ results: [good, { slug: "wordle" }, null], days: ["2026-12-15", 4, "soon"] });
-    expect(parseArchive(raw)).toEqual({ results: [good], days: ["2026-12-15"] });
+    const raw = JSON.stringify({ results: [good, { slug: "wordle" }, null], days: ["2026-12-15", 4, "soon"], complete: { "2026-12-15": 30, soon: 3, "2026-12-14": "x" } });
+    expect(parseArchive(raw)).toEqual({ results: [good], days: ["2026-12-15"], complete: { "2026-12-15": 30 } });
   });
 });
 
@@ -139,14 +139,26 @@ describe("hasNews", () => {
   const archive = withResults(filed("wordle", today, "12", 3), filed("framed", "2026-12-14", "9", 1));
 
   it("spots stale clipboard text", () => {
-    expect(hasNews(archive, [{ slug: "wordle", puzzle: "12", outcome: 3 }], ["wordle"])).toBe(false);
-    expect(hasNews(archive, [{ slug: "framed", puzzle: "9", outcome: 1 }], [])).toBe(false);
-    expect(hasNews(archive, [{ slug: "tradle", puzzle: null, outcome: null }], ["tradle"])).toBe(false);
-    expect(hasNews(archive, [], [])).toBe(false);
+    expect(hasNews(archive, [{ slug: "wordle", puzzle: "12", outcome: 3 }], ["wordle"], today)).toBe(false);
+    expect(hasNews(archive, [{ slug: "framed", puzzle: "9", outcome: 1 }], [], today)).toBe(false);
+    expect(hasNews(archive, [{ slug: "tradle", puzzle: null, outcome: null }], ["tradle"], today)).toBe(false);
+    expect(hasNews(archive, [], [], today)).toBe(false);
   });
 
   it("accepts a new puzzle or a game not yet played", () => {
-    expect(hasNews(archive, [{ slug: "framed", puzzle: "10", outcome: 2 }], ["framed"])).toBe(true);
-    expect(hasNews(archive, [{ slug: "tradle", puzzle: null, outcome: null }], [])).toBe(true);
+    expect(hasNews(archive, [{ slug: "framed", puzzle: "10", outcome: 2 }], ["framed"], today)).toBe(true);
+    expect(hasNews(archive, [{ slug: "tradle", puzzle: null, outcome: null }], [], today)).toBe(true);
+  });
+
+  it("accepts today's result again when its game was unticked", () => {
+    expect(hasNews(archive, [{ slug: "wordle", puzzle: "12", outcome: 3 }], [], today)).toBe(true);
+  });
+});
+
+describe("setComplete", () => {
+  it("remembers how many games a finished round had, and forgets it when a game is unticked", () => {
+    const done = setComplete(emptyArchive, "2026-12-15", 30);
+    expect(done.complete).toEqual({ "2026-12-15": 30 });
+    expect(setComplete(done, "2026-12-15", null).complete).toEqual({});
   });
 });
