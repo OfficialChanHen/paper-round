@@ -300,3 +300,12 @@ body {
   border-color: var(--sunrise);
   color: var(--on-sunrise);
 }
+
+.paste-desk {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+.paste-desk::backdrop {
+  background: rgb(8 14 26 / 0.7);
+}

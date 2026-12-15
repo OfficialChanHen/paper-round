@@ -15,13 +15,15 @@ export interface GameItemProps {
   game: Game;
   pattern: Pattern;
   played: boolean;
+  /** Today's filed result, such as "3 of 6 guesses". */
+  score: string | null;
   favorite: boolean;
   onTogglePlayed: () => void;
   onToggleFavorite: () => void;
   onPlay: () => void;
 }
 
-export function GameCard({ game, pattern, played, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
+export function GameCard({ game, pattern, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
   const host = hostOf(game.url);
   const access = accessLabel(game);
   const tileRef = useRef<HTMLDivElement>(null);
@@ -61,8 +63,8 @@ export function GameCard({ game, pattern, played, favorite, onTogglePlayed, onTo
             {game.name}
           </h3>
           <p className="mt-1.5 text-sm text-ink-soft">
-            {game.playMinutes} min play
-            {access && (
+            {score ? <strong className="text-cobalt">{score}</strong> : `${game.playMinutes} min play`}
+            {!score && access && (
               <>
                 , <span className="font-bold text-caution">{access}</span>
               </>

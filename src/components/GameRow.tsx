@@ -3,7 +3,7 @@
 import { accessLabel, type GameItemProps } from "@/components/GameCard";
 import { hostOf } from "@/data/games";
 
-export function GameRow({ game, played, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
+export function GameRow({ game, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
   const access = accessLabel(game);
 
   return (
@@ -18,8 +18,8 @@ export function GameRow({ game, played, favorite, onTogglePlayed, onToggleFavori
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-2xl font-black leading-none break-words">{game.name}</h3>
         <p className="text-sm text-ink-soft">
-          {game.playMinutes} min play
-          {access && (
+          {score ? <strong className="text-cobalt">{score}</strong> : `${game.playMinutes} min play`}
+          {!score && access && (
             <>
               , <span className="font-bold text-caution">{access}</span>
             </>

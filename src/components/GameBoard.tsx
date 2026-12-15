@@ -7,12 +7,16 @@ import { GameCard } from "@/components/GameCard";
 import { GameRow } from "@/components/GameRow";
 import { PaperArt } from "@/components/PaperArt";
 import { PlayPrompt } from "@/components/PlayPrompt";
+import { usePasteDesk } from "@/components/PasteDesk";
 import { categories, games, type Game, type Pattern } from "@/data/games";
 import { site } from "@/data/site";
 import { roundProgress, toggleFavorite, togglePlayed } from "@/lib/daily-state";
 import { loadMotion, motionIfReady, prefersReducedMotion, type FlipState } from "@/lib/motion";
+import { deliveryStreak } from "@/lib/archive";
+import { scoreLabel } from "@/lib/headlines";
+import { scoredSlugs } from "@/lib/share-text";
 import { matchesQuery } from "@/lib/search";
-import { updateState, useDailyState } from "@/lib/store";
+import { updateState, useArchive, useDailyState } from "@/lib/store";
 import { setUrlFilters, useUrlFilters } from "@/lib/url-filters";
 
 const labelOf = new Map(categories.map((c) => [c.id, c.label]));
@@ -28,6 +32,8 @@ interface Section {
 
 export function GameBoard() {
   const saved = useDailyState();
+  const filed = useArchive();
+  const desk = usePasteDesk();
   const filters = useUrlFilters();
   const [entered, setEntered] = useState(false);
   const [promptSlug, setPromptSlug] = useState<string | null>(null);
@@ -41,6 +47,10 @@ export function GameBoard() {
   const played = new Set(saved?.played ?? []);
   const favorites = new Set(saved?.favorites ?? []);
   const hidden = new Set(saved?.hidden ?? []);
+  const scores = new Map(
+    filed?.archive.results.filter((r) => r.day === filed.today).map((r) => [r.slug, scoreLabel(r)]),
+  );
+  const streak = filed ? deliveryStreak(filed.archive.days, filed.today).count : 0;
   const view = useView(saved);
   const progress = saved ? roundProgress(saved, slugs) : null;
   const shown = games.filter((game) => !hidden.has(game.slug));
@@ -178,6 +188,7 @@ export function GameBoard() {
             {allDone
               ? `All ${total} played today. New puzzles after midnight.`
               : `${playedCount} of ${total} played today`}
+            {streak > 1 && `, ${streak}-day delivery streak`}
           </p>
           <div
             role="progressbar"
@@ -193,21 +204,30 @@ export function GameBoard() {
             />
           </div>
         </div>
-        <button
-          type="button"
-          onClick={surpriseMe}
-          disabled={unplayed.length === 0}
-          className="flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-sunrise px-7 text-lg font-bold text-on-sunrise transition-[background-color,transform] duration-150 hover:bg-sunrise-press active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-soft"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="4" />
-            <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
-            <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" />
-            <circle cx="12" cy="12" r="1.3" fill="currentColor" />
-          </svg>
-          Surprise me
-          <span className="sr-only"> (opens a random unplayed game in a new tab)</span>
-        </button>
+        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+          <button
+            type="button"
+            onClick={surpriseMe}
+            disabled={unplayed.length === 0}
+            className="flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-sunrise px-7 text-lg font-bold text-on-sunrise transition-[background-color,transform] duration-150 hover:bg-sunrise-press active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-soft"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
+              <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+            </svg>
+            Surprise me
+            <span className="sr-only"> (opens a random unplayed game in a new tab)</span>
+          </button>
+          <button
+            type="button"
+            onClick={desk.open}
+            className="min-h-14 shrink-0 rounded-full border-2 border-ink px-7 text-lg font-bold transition-transform duration-150 hover:bg-ink hover:text-paper active:scale-[0.97]"
+          >
+            Paste a score
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4 border-y border-rule py-5 lg:flex-row lg:items-center">
@@ -317,6 +337,7 @@ export function GameBoard() {
                 game,
                 pattern: patternOf.get(game.category) as Pattern,
                 played: played.has(game.slug),
+                score: scores.get(game.slug) ?? null,
                 favorite: favorites.has(game.slug),
                 onTogglePlayed: () =>
                   updateState((state, today) => togglePlayed(state, game.slug, today)),
@@ -337,9 +358,11 @@ export function GameBoard() {
         <PlayPrompt
           game={promptGame}
           onMarkPlayed={() => markPlayed(promptGame.slug)}
+          onPasteScore={scoredSlugs.includes(promptGame.slug) ? desk.open : undefined}
           onDismiss={() => setPromptSlug(null)}
         />
       )}
+      {desk.dialog}
     </div>
   );
 }

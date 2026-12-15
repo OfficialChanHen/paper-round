@@ -22,6 +22,12 @@ export default function PrivacyPage() {
         storage. That data stays on your
         device and is never sent to a server. Clearing your browser data for this site removes it.
       </p>
+      <p>
+        If you paste a game&rsquo;s share text, your browser reads it and keeps only the game, the
+        puzzle number, your score and the date. The text itself isn&rsquo;t saved and links in it are
+        never opened. Paper Round looks at your clipboard only when you press a paste button. Days
+        you played are kept too, for your delivery streak. You can clear all of it in Settings.
+      </p>
 
       <h2>Hosting</h2>
       <p>
@@ -41,7 +47,7 @@ export default function PrivacyPage() {
         policy, which applies there.
       </p>
 
-      <p className="mt-10 text-sm text-ink-soft">Last updated 14 December 2026.</p>
+      <p className="mt-10 text-sm text-ink-soft">Last updated 15 December 2026.</p>
     </div>
   );
 }

@@ -6,33 +6,36 @@ import {
   parseSaved,
   type SavedState,
 } from "./daily-state";
+import { emptyArchive, fileResults, hasNews, parseArchive, setDelivered, type Archive, type Filing } from "./archive";
+import type { ParsedResult } from "./share-text";
 
 const KEY = "paper-round:v1";
+const ARCHIVE_KEY = "paper-round:archive:v1";
 const listeners = new Set<() => void>();
 
 // Fallback when storage is blocked (some private modes throw on access).
-let memoryRaw: string | null = null;
+const memory = new Map<string, string>();
 let cachedRaw: string | null | undefined;
 let cachedDay = "";
 let cached: SavedState;
 
-function readRaw(): string | null {
+function readRaw(key: string): string | null {
   try {
-    return window.localStorage.getItem(KEY);
+    return window.localStorage.getItem(key);
   } catch {
-    return memoryRaw;
+    return memory.get(key) ?? null;
   }
 }
 
-function writeRaw(raw: string) {
-  memoryRaw = raw;
+function writeRaw(key: string, raw: string) {
+  memory.set(key, raw);
   try {
-    window.localStorage.setItem(KEY, raw);
+    window.localStorage.setItem(key, raw);
   } catch {}
 }
 
 function getSnapshot(): SavedState {
-  const raw = readRaw();
+  const raw = readRaw(KEY);
   const day = localDay(new Date());
   if (raw !== cachedRaw || day !== cachedDay) {
     cached = forToday(parseSaved(raw), day);
@@ -64,7 +67,7 @@ function onVisible() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key === KEY) emit();
+  if (event.key === KEY || event.key === ARCHIVE_KEY || event.key === null) emit();
 }
 
 export function subscribe(listener: () => void) {
@@ -84,8 +87,55 @@ export function subscribe(listener: () => void) {
   };
 }
 
+export interface ArchiveToday {
+  archive: Archive;
+  today: string;
+}
+
+let cachedArchiveRaw: string | null | undefined;
+let cachedArchive: ArchiveToday | undefined;
+
+function getArchiveSnapshot(): ArchiveToday {
+  const raw = readRaw(ARCHIVE_KEY);
+  const today = localDay(new Date());
+  if (!cachedArchive || raw !== cachedArchiveRaw || today !== cachedArchive.today) {
+    cachedArchive = { archive: parseArchive(raw), today };
+    cachedArchiveRaw = raw;
+  }
+  return cachedArchive;
+}
+
+export function useArchive(): ArchiveToday | null {
+  return useSyncExternalStore(subscribe, getArchiveSnapshot, getServerSnapshot);
+}
+
+// Ticking and unticking games keeps today's delivery in step, so the streak never drifts from the board.
+function save(state: SavedState, archive: Archive, today: string) {
+  writeRaw(KEY, JSON.stringify(state));
+  const delivered = setDelivered(archive, today, state.playedOn === today && state.played.length > 0);
+  writeRaw(ARCHIVE_KEY, JSON.stringify(delivered));
+  emit();
+}
+
 export function updateState(change: (state: SavedState, today: string) => SavedState) {
-  writeRaw(JSON.stringify(change(getSnapshot(), localDay(new Date()))));
+  const { archive, today } = getArchiveSnapshot();
+  save(change(getSnapshot(), today), archive, today);
+}
+
+export function fileParsed(parsed: ParsedResult[]): Filing {
+  const { archive, today } = getArchiveSnapshot();
+  const state = getSnapshot();
+  const filing = fileResults(archive, parsed, today);
+  save({ ...state, played: [...new Set([...state.played, ...filing.played])] }, filing.archive, today);
+  return filing;
+}
+
+export function isNews(parsed: ParsedResult[]): boolean {
+  return hasNews(getArchiveSnapshot().archive, parsed, getSnapshot().played);
+}
+
+export function clearArchive() {
+  writeRaw(ARCHIVE_KEY, JSON.stringify(emptyArchive));
   emit();
 }
 
