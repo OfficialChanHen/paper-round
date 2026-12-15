@@ -9,7 +9,7 @@ Paper Round is a morning stop for the daily puzzle games people play in a browse
 - **Browse.** Games are grouped into sections: trivia and media, words, logic and numbers, and geography. Each card says roughly how long the game takes and whether it needs a sign-in or subscription.
 - **Play.** Every Play button opens the game on its official site in a new tab. Nothing is hosted or embedded here. When you come back, Paper Round asks whether you finished, so you can tick it off in one tap.
 - **Check off.** Tick "Played" on a card when you finish a game. The bar at the top counts your progress, the sun over the street rises as you go, and the list clears itself at your local midnight.
-- **Paste a score.** Use a game's own Share button, then press "Paste a score". Paper Round reads results from every game on the list, several at once if you like.
+- **Paste a score.** Use a game's own Share button, then press "Paste a score". Paper Round reads results from every game on the list except Spelling Bee, which has no share result, and takes several at once if you like.
 - **Your front page.** Scores are printed as the day's newspaper at the top of the page. Unfold it for more stories and your record book, or page back through older papers. Playing any game delivers that day on your street, and one missed day a week is forgiven.
 - **Special edition.** Finish every game on your round and the day's paper becomes a special edition, kept in your back issues.
 - **Share.** Copy your day as text to paste into a chat, copy it as an image, or save the image.
