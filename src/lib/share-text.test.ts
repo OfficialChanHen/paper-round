@@ -93,11 +93,13 @@ describe("parseShareText", () => {
     ["I got a score of 2952 on today's Chronophoto: 1/4/2024\nRound 1: 290 https://www.chronophoto.app/daily.html", "chronophoto", "1/4/2024", 2952],
     ["Poeltl #2 - 3/8\n\n⬛⬛🟩⬛🟨🟨⬛🟨", "poeltl", "2", 3],
     ["RNGdle 🎲 111883\n\n🟧 ANOMALY • Top 4%\n\n🟦 🏰 Contiguous Full House\n+13 more\n\n41 731 EP\nhttps://rngdle.com/", "rngdle", "111883", 41731],
-    ["Spelling Bee\nGenius 🐝\n142 points, 31 words", "spelling-bee", null, 1],
-    ["I got to Amazing in today's Spelling Bee!", "spelling-bee", null, 2],
   ];
   it.each(samples)("reads %j", (text, slug, puzzle, outcome) => {
     expect(one(text)).toEqual({ slug, puzzle, outcome });
+  });
+
+  it("ticks Spelling Bee without a score, because the game has no share result", () => {
+    expect(one("Spelling Bee\nGenius 🐝\n142 points, 31 words")).toEqual({ slug: "spelling-bee", puzzle: null, outcome: null });
   });
 
   it("keeps each Pips level apart", () => {

@@ -1,4 +1,4 @@
-import { bestOf, compareScores } from "./scales";
+import { bestOf, compareScores, hasScale } from "./scales";
 import type { Outcome, ParsedResult } from "./share-text";
 
 export interface Filed {
@@ -30,6 +30,7 @@ function isFiled(value: unknown): value is Filed {
   const { slug, day, puzzle, outcome, level } = value as Record<string, unknown>;
   return (
     typeof slug === "string" &&
+    hasScale(slug) &&
     isDay(day) &&
     (level === undefined || typeof level === "string") &&
     (puzzle === null || typeof puzzle === "string") &&

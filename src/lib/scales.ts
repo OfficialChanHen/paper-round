@@ -1,5 +1,3 @@
-import { beeRanks } from "./share-text";
-
 interface Scale {
   /** One and many, such as ["guess", "guesses"]. */
   unit: [string, string];
@@ -10,7 +8,7 @@ interface Scale {
   outOf?: number;
   /** Wording for a score of zero. */
   zero?: string;
-  kind?: "time" | "within" | "rank";
+  kind?: "time" | "within";
 }
 
 const guesses = (outOf: number, front: number, two: number): Scale => ({ unit: ["guess", "guesses"], outOf, front, two });
@@ -35,7 +33,6 @@ const scales: Record<string, Scale> = {
   poople: { unit: ["extra step", "extra steps"], zero: "Shortest path", front: 0, two: 2 },
   connections: { unit: ["mistake", "mistakes"], zero: "No mistakes", front: 0, two: 1 },
   strands: { unit: ["hint", "hints"], zero: "No hints", front: 0, two: 2 },
-  "spelling-bee": { unit: ["rank", "rank"], kind: "rank", front: 1, two: 3 },
   queens: time(60, 150),
   zip: time(20, 60),
   tango: time(45, 120),
@@ -54,6 +51,7 @@ const scales: Record<string, Scale> = {
 
 const fallback: Scale = { unit: ["point", "points"], front: 1, two: 3 };
 
+/** False for a game with no share result to read, such as Spelling Bee. */
 export const hasScale = (slug: string) => slug in scales;
 export const scaleOf = (slug: string) => scales[slug] ?? fallback;
 
@@ -65,7 +63,6 @@ export const bestOf = (slug: string, values: number[]) => [...values].sort((a, b
 /** The bare number, as used in tables and share text. */
 export function formatValue(slug: string, value: number): string {
   const { kind } = scaleOf(slug);
-  if (kind === "rank") return beeRanks[Math.round(value)] ?? "Unranked";
   if (kind === "time") {
     const seconds = Math.round(value);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;

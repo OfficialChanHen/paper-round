@@ -79,15 +79,6 @@ function readNumber(pattern: RegExp) {
   };
 }
 
-export const beeRanks = ["Queen Bee", "Genius", "Amazing", "Great", "Nice", "Solid", "Good", "Moving Up", "Good Start", "Beginner"];
-const beeRank = "Queen Bee|Genius|Amazing|Great|Nice|Solid|Good Start|Good|Moving Up|Beginner";
-
-function readBee(block: string): Outcome | null {
-  const rank = block.match(new RegExp(`\\b(${beeRank})\\b`, "i"))?.[1].toLowerCase();
-  const index = beeRanks.findIndex((name) => name.toLowerCase() === rank);
-  return index >= 0 ? index : null;
-}
-
 // Each header starts its line, so a game mentioned mid-sentence or in trailing hashtags isn't a result.
 const start = (pattern: string) => new RegExp(`^[^\\w\\n]*${pattern}`, "iu");
 const linkedin = (name: string): Format => ({
@@ -99,10 +90,6 @@ const formats: Record<string, Format> = {
   wordle: { header: start("Wordle\\s+#?(\\d[\\d,.\\s]*?)\\s+([1-6X])/6"), read: secondGroup },
   connections: { header: start("Connections\\s*\\n\\s*Puzzle\\s*#?\\s*([\\d,.]+)"), read: readConnections },
   strands: { header: start("Strands\\s+#([\\d,.]+)"), read: readStrands },
-  "spelling-bee": {
-    header: start(`(?:Spelling Bee\\s*\\n()|I got to (?:${beeRank}) in today['’]s Spelling Bee())`),
-    read: readBee,
-  },
   quordle: { header: start("Daily Quordle\\s+#?([\\d,.]+)"), read: readQuordle },
   waffle: { header: start("waffle\\s*#?([\\d,.]+)\\s+([0-5X])/5"), read: secondGroup },
   contexto: {
@@ -214,8 +201,9 @@ export function parseShareText(text: string): ParsedResult[] {
   const scoredGames = new Set<string>();
   for (const { slug, lines: blockLines } of blocks) {
     const block = blockLines.join("\n");
-    const format = formats[slug];
-    const header = block.match(format.header);
+    // Spelling Bee has no share result, so it can only be recognized by name or link.
+    const format: Format | undefined = formats[slug];
+    const header = format && block.match(format.header);
     const result: ParsedResult = {
       slug,
       puzzle: header ? puzzleId(slug, header) : null,

@@ -30,7 +30,6 @@ export function scoreLabel({ slug, outcome }: Filed): string {
   if (outcome === "lost") return "Not solved";
   const { unit, outOf, zero, kind } = scaleOf(slug);
   const value = formatValue(slug, outcome);
-  if (kind === "rank") return value;
   if (kind === "time") return `Solved in ${value}`;
   if (outOf) return `${value} of ${outOf.toLocaleString("en-US")} ${unit[1]}`;
   if (outcome === 0 && zero) return zero;
@@ -42,7 +41,7 @@ export function shortScore(result: Filed): string {
   const { outOf, kind, higher } = scaleOf(result.slug);
   if (result.outcome === "lost") return outOf && !higher ? `X/${outOf}` : "not solved";
   if (outOf) return `${formatValue(result.slug, result.outcome)}/${outOf.toLocaleString("en-US")}`;
-  if (kind === "time" || kind === "rank") return formatValue(result.slug, result.outcome);
+  if (kind === "time") return formatValue(result.slug, result.outcome);
   const label = scoreLabel(result);
   return label.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
 }

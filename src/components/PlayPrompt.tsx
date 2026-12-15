@@ -1,6 +1,7 @@
 "use client";
 
 import type { Game } from "@/data/games";
+import { hasScale } from "@/lib/scales";
 
 interface PlayPromptProps {
   game: Game;
@@ -34,13 +35,15 @@ export function PlayPrompt({ game, onMarkPlayed, onPasteScore, onDismiss }: Play
         >
           Mark played
         </button>
-        <button
-          type="button"
-          onClick={onPasteScore}
-          className="min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press"
-        >
-          Paste score
-        </button>
+        {hasScale(game.slug) && (
+          <button
+            type="button"
+            onClick={onPasteScore}
+            className="min-h-11 rounded-full bg-sunrise px-4 font-bold text-on-sunrise hover:bg-sunrise-press"
+          >
+            Paste score
+          </button>
+        )}
       </div>
     </div>
   );

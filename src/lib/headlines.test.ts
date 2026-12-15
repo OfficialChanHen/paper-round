@@ -26,18 +26,19 @@ describe("scoreLabel", () => {
 });
 
 describe("every listed game", () => {
-  it("has a share format and a scale", () => {
-    expect([...scoredSlugs].sort()).toEqual(games.map((g) => g.slug).sort());
+  it("has a share format and a scale, except Spelling Bee, which can't be shared", () => {
+    const shareable = games.map((g) => g.slug).filter((slug) => slug !== "spelling-bee");
+    expect([...scoredSlugs].sort()).toEqual(shareable.sort());
+    expect(hasScale("spelling-bee")).toBe(false);
     expect(scoredSlugs.filter((slug) => !hasScale(slug))).toEqual([]);
   });
 });
 
 describe("other measures", () => {
-  it("labels times, points, ranks and par", () => {
+  it("labels times, points and par", () => {
     expect(scoreLabel(r("queens", 102))).toBe("Solved in 1:42");
     expect(scoreLabel(r("clues-by-sam", 6))).toBe("Within 6 minutes");
     expect(scoreLabel(r("timeguessr", 41561))).toBe("41,561 of 50,000 points");
-    expect(scoreLabel(r("spelling-bee", 1))).toBe("Genius");
     expect(scoreLabel(r("poople", 0))).toBe("Shortest path");
     expect(scoreLabel(r("travle", 1))).toBe("1 extra guess");
     expect(scoreLabel({ ...r("pips", 51), level: "Easy" })).toBe("Solved in 0:51");

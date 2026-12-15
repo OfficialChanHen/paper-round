@@ -8,6 +8,11 @@ const filed = (slug: string, day: string, puzzle: string | null, outcome: Filed[
 const withResults = (...results: Filed[]): Archive => ({ ...emptyArchive, results });
 
 describe("parseArchive", () => {
+  it("drops saved scores for games that no longer have one", () => {
+    const raw = JSON.stringify({ results: [filed("spelling-bee", "2026-12-14", null, 1)], days: ["2026-12-14"] });
+    expect(parseArchive(raw)).toEqual({ results: [], days: ["2026-12-14"], complete: {} });
+  });
+
   it("survives missing and corrupt storage", () => {
     expect(parseArchive(null)).toEqual(emptyArchive);
     expect(parseArchive("{nope")).toEqual(emptyArchive);

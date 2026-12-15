@@ -6,7 +6,7 @@ import { games } from "@/data/games";
 import type { Filing } from "@/lib/archive";
 import { byRank, headline, nameOf, pageOf, scoreLabel } from "@/lib/headlines";
 import { loadMotion, prefersReducedMotion } from "@/lib/motion";
-import { parseShareText } from "@/lib/share-text";
+import { parseShareText, scoredSlugs } from "@/lib/share-text";
 import { fileParsed, isNews } from "@/lib/store";
 
 const LISTED = 5;
@@ -94,7 +94,7 @@ export function usePasteDesk() {
             className="mt-2 w-full rounded-md border-2 border-control bg-sheet p-3 focus:border-cobalt"
           />
           <p id={`${id}-help`} role={error ? "alert" : undefined} className={`mt-2 text-sm ${error ? "font-bold text-caution" : "text-ink-soft"}`}>
-            {error || `Works with all ${games.length} games on the list.`}
+            {error || `Reads scores from ${scoredSlugs.length} of the ${games.length} games. Tick Spelling Bee by hand, as it has no share result.`}
           </p>
           <div className="mt-5 flex flex-wrap justify-end gap-3">
             <button type="button" onClick={close} className="min-h-12 rounded-full border-2 border-ink px-6 font-bold hover:bg-ink hover:text-paper">
