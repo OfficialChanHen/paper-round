@@ -18,7 +18,7 @@ A static directory of daily web games. Read `PLAN.md` first: it records every de
 
 ## Limits that must hold
 - Link out only. Never fetch, scrape, embed or copy anything from a game's site, in the app or in tests.
-- Use game names in plain text only. No third-party logos, artwork or brand colors.
+- Use game names in plain text only. No logos, artwork or brand colors from games or publishers. The LinkedIn and GitHub logos are used only for the creator's profile links, never on LinkedIn's games.
 - No backend, accounts, trackers, ads or cookies. If what's stored changes, update the privacy page in the same commit.
 - Read saved data tolerantly. Old or damaged data must never break the page.
 - To add a game: an entry in `games.ts` with its real publisher, a generic icon, and a parser and scale built from a real share sample.

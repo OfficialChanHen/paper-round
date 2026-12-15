@@ -23,7 +23,7 @@ Animations switch off if you've asked your device to reduce motion.
 
 ## Not affiliated
 
-Paper Round is an independent directory. It is not affiliated with or endorsed by any publisher it links to, and all game names and trademarks belong to their owners. The icons are generic drawings made for this site, and the descriptions are written here.
+Paper Round is an independent directory. It is not affiliated with or endorsed by any publisher it links to, and all game names and trademarks belong to their owners. The game icons are generic drawings made for this site, and the descriptions are written here.
 
 ## Privacy
 
