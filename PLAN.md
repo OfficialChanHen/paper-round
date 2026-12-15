@@ -45,3 +45,10 @@ A static directory of daily web games. Every game links out to its official site
   - Search and category live in the URL (`?cat=&q=`) through `useSyncExternalStore` over `location.search` with `replaceState`, so pages stay static. Parsing is in the tested `url-state.ts`.
   - Hidden games and the layout share the one localStorage key. `roundProgress` excludes hidden games from the total.
   - "Suggest a game" is a GitHub issue form (`.github/ISSUE_TEMPLATE/suggest-a-game.yml`), linked from About and the no-results state.
+- **Scores from share text (2026-12-15):**
+  - Only text the visitor pastes is read, in the browser. Links are matched as strings and never opened, so the no-fetching rule holds. Only game, puzzle number, score and date are stored, never the pasted grid.
+  - Parsers are in `src/lib/share-text.ts`, one format per game. Formats came from public samples, except Strands, which still needs checking against a real share.
+  - History lives in its own localStorage key (`paper-round:archive:v1`), because the main key resets at midnight. No backend is needed unless scores should sync between devices.
+  - A puzzle number already filed on an earlier day is not filed again.
+  - Results are ranked Front page, Page two, Back page or Correction, with per-game thresholds in `src/lib/headlines.ts`. The newsreel spin (700ms) runs only for front-page results.
+  - The streak counts days with any game played. One missed day in seven is forgiven, with no nagging or notifications.

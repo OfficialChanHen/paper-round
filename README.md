@@ -9,6 +9,8 @@ Paper Round is a morning stop for the daily puzzle games people play in a browse
 - **Browse.** Games are grouped into sections: trivia and media, words, logic and numbers, and geography. Each card says roughly how long the game takes and whether it needs a sign-in or subscription.
 - **Play.** Every Play button opens the game on its official site in a new tab. Nothing is hosted or embedded here. When you come back, Paper Round asks whether you finished, so you can tick it off in one tap.
 - **Check off.** Tick "Played" on a card when you finish a game. The bar at the top counts your progress, the sun behind the papers rises as you go, and the list clears itself at your local midnight.
+- **Paste a score.** Use a game's own Share button, then press "Paste a score". Paper Round reads results from Wordle, Connections, Strands, Quordle, Nerdle, Worldle, Framed and Bandle, several at once if you like, and marks other games it recognizes as played.
+- **My paper.** Your scores become the day's front page, with back issues, personal bests and an image to share. Playing any game delivers that day on your street, and one missed day a week is forgiven.
 - **Favorites.** Tap the star on a card to pin it to a Favorites section at the top.
 - **Search and filter.** Type in the search box (press `/` to jump to it) or pick a category. The address bar keeps your filter, so you can bookmark a view like `?cat=words`.
 - **Surprise me.** Opens a random game you haven't played today.
@@ -23,7 +25,7 @@ Paper Round is an independent directory. It is not affiliated with or endorsed b
 
 ## Privacy
 
-There are no accounts, cookies, analytics or trackers. Your played games, favorites, hidden games and display settings stay in your browser's local storage and is never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
+There are no accounts, cookies, analytics or trackers. Your played games, favorites, hidden games and display settings, scores and delivery streak stay in your browser's local storage and are never sent anywhere. See the [privacy page](https://paper-round.vercel.app/privacy).
 
 ## License
 
