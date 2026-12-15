@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CreatorIcon } from "@/components/CreatorIcon";
 import { PageHeading } from "@/components/PageHeading";
 import { creator } from "@/data/creator";
 
@@ -57,13 +58,12 @@ export default function AboutPage() {
 
       <h2>Get in touch</h2>
       <p>
-        Email <span className="font-bold select-all">{creator.email}</span> to suggest a game or
-        report a broken link.
+        Write to me to suggest a game or report a broken link.
       </p>
       <ul className="not-prose mt-4 flex flex-wrap gap-3" role="list">
         <li>
           <a href={`mailto:${creator.email}`} className="creator-button">
-            Email
+            {creator.email}
           </a>
         </li>
         {creator.links.map((link) => (
@@ -75,6 +75,7 @@ export default function AboutPage() {
               aria-label={`${link.label} (opens in new tab)`}
               className="creator-button"
             >
+              <CreatorIcon label={link.label} />
               {link.label}
             </a>
           </li>

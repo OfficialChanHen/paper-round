@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CreatorIcon } from "@/components/CreatorIcon";
 import { creator } from "@/data/creator";
 
 const links = [
@@ -22,20 +23,23 @@ export function SiteFooter() {
               href={`mailto:${creator.email}`}
               className="flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
             >
-              Email
+              {creator.email}
             </a>
-            {creator.links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${link.label} (opens in new tab)`}
-                className="flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
-              >
-                {link.label}
-              </a>
-            ))}
+            <span className="-ml-2.5 flex gap-1">
+              {creator.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${link.label} (opens in new tab)`}
+                  title={link.label}
+                  className="grid size-11 place-items-center rounded-full hover:bg-cobalt-wash hover:text-ink"
+                >
+                  <CreatorIcon label={link.label} />
+                </a>
+              ))}
+            </span>
           </div>
         </div>
         <nav aria-label="Footer">
@@ -44,7 +48,7 @@ export function SiteFooter() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
+                  className="flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-ink"
                 >
                   {link.label}
                 </Link>
