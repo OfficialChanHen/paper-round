@@ -41,9 +41,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-        <noscript>
-          <style>{`[data-enter]{opacity:1!important;animation:none!important}`}</style>
-        </noscript>
       </head>
       <body className="flex min-h-dvh flex-col">
         <a

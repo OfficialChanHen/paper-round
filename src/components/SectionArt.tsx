@@ -3,9 +3,10 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Category } from "@/data/games";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, hangingArt, routeArt, typeArt, wirePath, type FilmIcon } from "@/lib/section-art";
+import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, hangingArt, routeArt, routeProgress, typeArt, wirePath, type FilmIcon } from "@/lib/section-art";
 
 const route = routeArt();
+const along = routeProgress(route);
 const hanging = hangingArt();
 const type = typeArt();
 const film = filmArt();
@@ -25,11 +26,11 @@ function Route() {
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      {route.map((s) => (
+      {route.map((s, i) => (
         <circle
           key={s.x}
-          className="art-pop"
-          style={{ ...delay(s.x), transformOrigin: `${s.x}px ${s.y}px` }}
+          className="art-stop"
+          style={{ "--at": along[i], transformOrigin: `${s.x}px ${s.y}px` } as CSSProperties}
           cx={s.x}
           cy={s.y}
           r={s.city ? 4.5 : 2.5}
@@ -134,6 +135,9 @@ export function SectionArt({ kind, className = "", animate = false }: SectionArt
   useLayoutEffect(() => {
     const svg = ref.current;
     if (!animate || !svg || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    // Time the drawing to the part on screen, so a phone sees the whole route arrive too.
+    const shown = Math.min(1, svg.clientWidth / ((ART_WIDTH * svg.clientHeight) / ART_HEIGHT || ART_WIDTH));
+    svg.style.setProperty("--draw", `${Math.round(800 / Math.max(shown, 0.1))}ms`);
     svg.dataset.art = "waiting";
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;

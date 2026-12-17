@@ -33,6 +33,14 @@ export function routeArt(): RouteStop[] {
   return stops;
 }
 
+/** How far along the route line each stop sits, as a share of its whole length. */
+export function routeProgress(stops: RouteStop[]): number[] {
+  const legs = stops.map((s, i) => (i ? Math.hypot(s.x - stops[i - 1].x, s.y - stops[i - 1].y) : 0));
+  const total = legs.reduce((sum, leg) => sum + leg, 0);
+  let walked = 0;
+  return legs.map((leg) => Math.round(((walked += leg) / total) * 1000) / 1000);
+}
+
 /** The wire the numbers hang from: hooked every span, sagging in between. */
 export const WIRE_SPAN = 200;
 const WIRE_TOP = 1;

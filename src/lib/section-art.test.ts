@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, ART_WIDTH, filmArt, hangingArt, routeArt, typeArt, wireAt } from "./section-art";
+import { ART_HEIGHT, ART_WIDTH, filmArt, hangingArt, routeArt, routeProgress, typeArt, wireAt } from "./section-art";
 
 const inside = (x: number, y: number) => x >= 0 && x <= ART_WIDTH && y >= 0 && y <= ART_HEIGHT;
 
@@ -21,6 +21,13 @@ describe("routeArt", () => {
 
   it("marks some stops as cities", () => {
     expect(stops.filter((s) => s.city).length).toBeGreaterThan(3);
+  });
+});
+
+describe("routeProgress", () => {
+  it("says how far along the line each stop sits, from 0 at the first to 1 at the last", () => {
+    const stops = [{ x: 0, y: 0, city: false }, { x: 3, y: 4, city: false }, { x: 13, y: 4, city: false }];
+    expect(routeProgress(stops)).toEqual([0, 0.333, 1]);
   });
 });
 

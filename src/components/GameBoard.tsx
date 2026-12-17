@@ -6,6 +6,7 @@ import { useView } from "@/lib/view";
 import { GameCard } from "@/components/GameCard";
 import { GameRow } from "@/components/GameRow";
 import { InstallOffer } from "@/components/InstallOffer";
+import { useScrollReveal } from "@/components/useScrollReveal";
 import { PaperArt } from "@/components/PaperArt";
 import { PlayPrompt } from "@/components/PlayPrompt";
 import { usePasteDesk } from "@/components/PasteDesk";
@@ -89,18 +90,11 @@ export function GameBoard() {
   const allDone = progress?.done ?? false;
   const promptGame = games.find((g) => g.slug === promptSlug && !played.has(g.slug));
 
+  useScrollReveal("[data-enter], [data-reveal-head]");
+
+  // GSAP is still loaded early for Flip and the played stamp.
   useEffect(() => {
     loadMotion()
-      .then(({ gsap }) => {
-        if (prefersReducedMotion()) return;
-        return gsap
-          .fromTo(
-            "[data-enter]",
-            { opacity: 0, y: 16 },
-            { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: { amount: 0.4 }, clearProps: "transform" },
-          )
-          .then();
-      })
       .catch(() => {})
       .finally(() => setEntered(true));
   }, []);
@@ -325,6 +319,7 @@ export function GameBoard() {
         <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-3 sm:mt-6">
           <h2
             id={`sec-${section.id}`}
+            data-reveal-head
             className="relative isolate flex items-baseline gap-3 pt-5 pb-2 font-display text-3xl font-black sm:pt-12 sm:text-4xl"
           >
             {section.kind && (
