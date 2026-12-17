@@ -18,7 +18,6 @@ import { updateState, useArchive, useDailyState } from "@/lib/store";
 import { setUrlFilters, useUrlFilters } from "@/lib/url-filters";
 
 const labelOf = new Map(categories.map((c) => [c.id, c.label]));
-const patternOf = new Map(categories.map((c) => [c.id, c.pattern]));
 const slugs = games.map((game) => game.slug);
 const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
@@ -253,15 +252,14 @@ export function GameBoard() {
           </button>
         </div>
         <div role="group" aria-label="Filter by category" className="category-strip flex gap-2 sm:flex-wrap">
-          {[{ id: "all", label: "All", pattern: null }, ...categories].map((option) => (
+          {[{ id: "all", label: "All" }, ...categories].map((option) => (
             <button
               key={option.id}
               type="button"
               aria-pressed={filters.cat === option.id}
               onClick={() => setUrlFilters({ ...filters, cat: option.id })}
-              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="min-h-11 shrink-0 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
-              {option.pattern && <span aria-hidden="true" className={`swatch screen tile-${option.pattern}`} />}
               {option.label}
             </button>
           ))}
@@ -336,7 +334,6 @@ export function GameBoard() {
             {section.games.map((game) => {
               const props = {
                 game,
-                pattern: patternOf.get(game.category) as Pattern,
                 played: played.has(game.slug),
                 score: scores.get(game.slug) ?? null,
                 favorite: favorites.has(game.slug),

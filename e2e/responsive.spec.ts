@@ -30,9 +30,24 @@ test("the fullest day still fits, folded and unfolded", async ({ page }) => {
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
-test("phones open on the compact list and wider screens on cards", async ({ page, viewport }) => {
+test("every width opens on the compact list", async ({ page }) => {
   await visitAs(page, {});
   const row = await page.getByRole("article").first().boundingBox();
-  if (viewport!.width < 640) expect(row!.height).toBeLessThan(110);
-  else expect(row!.height).toBeGreaterThan(150);
+  expect(row!.height).toBeLessThan(110);
+});
+
+test("a row shows its checkbox, then the game's icon, then its name", async ({ page }) => {
+  await visitAs(page, {});
+  const row = page.getByRole("article").first();
+  const box = await row.getByRole("checkbox").boundingBox();
+  const icon = await row.locator("[data-game-icon]").boundingBox();
+  const name = await row.getByRole("heading").boundingBox();
+  expect(box!.x).toBeLessThan(icon!.x);
+  expect(icon!.x).toBeLessThan(name!.x);
+});
+
+test("categories are marked once, on their section header", async ({ page }) => {
+  await visitAs(page, {});
+  await expect(page.locator(".section-band.screen")).toHaveCount(4);
+  await expect(page.locator("main [class*='tile-']:not(.section-band)")).toHaveCount(0);
 });

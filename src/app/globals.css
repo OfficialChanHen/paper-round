@@ -91,12 +91,7 @@ body {
   background: linear-gradient(to top left, var(--paper) 50%, var(--control) 50%);
 }
 
-/* Each section prints its tiles with a different screen. */
-.tile {
-  --dot: color-mix(in srgb, var(--cobalt) 30%, transparent);
-  background-color: var(--cobalt-wash);
-}
-
+/* Each category's print texture, shown on its section header. */
 .tile-dots {
   background-image: radial-gradient(circle, var(--dot) 0 1.4px, transparent 1.8px);
   background-size: 6px 6px;
@@ -530,18 +525,8 @@ body {
   white-space: nowrap;
 }
 
-/* Each category prints in its own texture, all in the one ink. */
 .screen {
   --dot: color-mix(in srgb, currentColor 62%, transparent);
-}
-
-/* A short cut of the section band, used as the legend on filters and rows. */
-.swatch {
-  display: inline-block;
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 0.75rem;
-  border-top: 2px solid currentColor;
 }
 
 .section-band {
@@ -553,13 +538,6 @@ body {
   .section-band {
     height: 1.25rem;
   }
-}
-
-/* A card carries its section's screen as a band under the heavy rule. */
-.card-band {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1rem;
 }
 
 /* Wait for the saved paper instead of flashing the newcomer headline. */

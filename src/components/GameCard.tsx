@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { GameIcon } from "@/components/GameIcon";
-import { hostOf, type Game, type Pattern } from "@/data/games";
+import { hostOf, type Game } from "@/data/games";
 import { loadMotion, prefersReducedMotion } from "@/lib/motion";
 
 export function accessLabel(game: Game): string | null {
@@ -13,7 +13,6 @@ export function accessLabel(game: Game): string | null {
 
 export interface GameItemProps {
   game: Game;
-  pattern: Pattern;
   played: boolean;
   /** Today's filed result, such as "3 of 6 guesses". */
   score: string | null;
@@ -23,7 +22,7 @@ export interface GameItemProps {
   onPlay: () => void;
 }
 
-export function GameCard({ game, pattern, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
+export function GameCard({ game, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
   const host = hostOf(game.url);
   const access = accessLabel(game);
   const tileRef = useRef<HTMLDivElement>(null);
@@ -42,13 +41,12 @@ export function GameCard({ game, pattern, played, score, favorite, onTogglePlaye
   }, [played]);
 
   return (
-    <article data-played={played || undefined} className="news-card flex w-full flex-col gap-4 p-5 pt-8">
-      <div aria-hidden="true" className={`card-band screen tile-${pattern}`} />
+    <article data-played={played || undefined} className="news-card flex w-full flex-col gap-4 p-5 pt-6">
       <header className="flex items-start gap-4 border-b border-rule pb-4">
         <div
           ref={tileRef}
           className={`grid size-16 shrink-0 place-items-center border border-ink ${
-            played ? "bg-cobalt text-sheet" : `tile tile-${pattern} text-cobalt`
+            played ? "bg-cobalt text-sheet" : "bg-cobalt-wash text-cobalt"
           }`}
         >
           {played ? (
