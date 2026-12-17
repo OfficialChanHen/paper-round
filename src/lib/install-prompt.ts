@@ -37,9 +37,11 @@ interface OfferContext {
   standalone: boolean;
 }
 
-/** Only for phones, only for people who came back on a second day, at most twice and two weeks apart. */
+/** Only for phones: always on a first visit, then once more for someone who came back on a second day, two weeks later. */
 export function shouldOffer({ memory, today, daysPlayed, phone, standalone }: OfferContext): boolean {
-  if (!phone || standalone || memory.installed || daysPlayed < 2 || memory.offers >= MAX_OFFERS) return false;
+  if (!phone || standalone || memory.installed || memory.offers >= MAX_OFFERS) return false;
+  if (memory.offers === 0) return true;
+  if (daysPlayed < 2) return false;
   return !memory.lastOffer || shiftDay(memory.lastOffer, GAP_DAYS) <= today;
 }
 

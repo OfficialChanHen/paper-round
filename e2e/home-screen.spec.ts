@@ -9,9 +9,8 @@ test.describe("on a phone", () => {
   test.use({ userAgent: IPHONE });
   test.skip(({ isMobile }) => !isMobile, "The offer is only for phones");
 
-  test("a returning player is shown how to add the site, once, after ticking a game", async ({ page }) => {
-    await visitAs(page, { days: ["2026-12-14"] });
-    await playedBox(page, "Wordle").check();
+  test("a first-time visitor is shown how to add the site on arrival, once", async ({ page }) => {
+    await visitAs(page, {});
     await expect(offer(page)).toBeVisible();
     await expect(offer(page).getByText("Add to Home Screen").first()).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).include("dialog").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
@@ -26,17 +25,19 @@ test.describe("on a phone", () => {
     await expect(offer(page)).toBeHidden();
   });
 
-  test("a first-day visitor is left alone", async ({ page }) => {
-    await visitAs(page, {});
-    await playedBox(page, "Wordle").check();
+  test("a returning player who saw it weeks ago is offered it again after ticking a game", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("paper-round:install:v1", JSON.stringify({ offers: 1, lastOffer: "2026-11-20", installed: false })));
+    await visitAs(page, { days: ["2026-12-14"] });
     await page.waitForTimeout(1500);
     await expect(offer(page)).toBeHidden();
+    await playedBox(page, "Wordle").check();
+    await expect(offer(page)).toBeVisible();
   });
 });
 
 test("computers never see the offer", async ({ page, isMobile }) => {
   test.skip(isMobile, "Desktop only");
-  await visitAs(page, { days: ["2026-12-14"] });
+  await visitAs(page, {});
   await playedBox(page, "Wordle").check();
   await page.waitForTimeout(1500);
   await expect(offer(page)).toBeHidden();

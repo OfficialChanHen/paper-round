@@ -46,7 +46,7 @@ const isStandalone = () =>
 const busy = () => document.querySelector("dialog[open], .play-prompt") !== null;
 
 interface InstallOfferProps {
-  /** Games ticked today; the offer can follow a fresh tick. */
+  /** Games ticked today; a returning visitor's offer follows a fresh tick. */
   played: number;
   /** Days with games played before today. */
   days: string[];
@@ -63,8 +63,11 @@ export function InstallOffer({ played, days, today }: InstallOfferProps) {
     if (today === null) return;
     const before = seen.current;
     seen.current = played;
-    if (before === null || played <= before || timer.current) return;
+    // A first visit gets the offer on arrival; after that it only follows a fresh tick.
+    const arrival = before === null;
+    if ((!arrival && played <= before) || timer.current) return;
     const memory = readMemory();
+    if (arrival && memory.offers > 0) return;
     const daysPlayed = new Set([...days, today]).size;
     if (!shouldOffer({ memory, today, daysPlayed, phone: isPhone(), standalone: isStandalone() })) return;
     const kind = platformOf(navigator.userAgent, navigator.maxTouchPoints, installEvent !== null);
@@ -72,6 +75,7 @@ export function InstallOffer({ played, days, today }: InstallOfferProps) {
     let waited = 0;
     timer.current = setInterval(() => {
       waited += 1;
+      if (arrival && waited < 2) return;
       if (busy() && waited < 40) return;
       clearInterval(timer.current!);
       if (busy()) return;

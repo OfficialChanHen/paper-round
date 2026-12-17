@@ -4,9 +4,15 @@ import { noOffers, parseInstallMemory, platformOf, recordOffer, shouldOffer } fr
 const ready = { memory: noOffers, today: "2026-12-15", daysPlayed: 2, phone: true, standalone: false };
 
 describe("shouldOffer", () => {
-  it("offers on a phone once the visitor has played on two different days", () => {
-    expect(shouldOffer(ready)).toBe(true);
-    expect(shouldOffer({ ...ready, daysPlayed: 1 })).toBe(false);
+  it("always offers to a first-time visitor on a phone, played or not", () => {
+    expect(shouldOffer({ ...ready, daysPlayed: 0 })).toBe(true);
+    expect(shouldOffer({ ...ready, daysPlayed: 1 })).toBe(true);
+  });
+
+  it("offers a second time only to someone who has played on two different days", () => {
+    const once = recordOffer(noOffers, "2026-11-01");
+    expect(shouldOffer({ ...ready, memory: once, daysPlayed: 1 })).toBe(false);
+    expect(shouldOffer({ ...ready, memory: once, daysPlayed: 2 })).toBe(true);
   });
 
   it("never offers on a computer or inside the installed app", () => {
