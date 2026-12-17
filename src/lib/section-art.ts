@@ -33,8 +33,27 @@ export function routeArt(): RouteStop[] {
   return stops;
 }
 
+/** The wire the numbers hang from: hooked every span, sagging in between. */
+export const WIRE_SPAN = 200;
+const WIRE_TOP = 1;
+const WIRE_SAG = 6;
+
+export function wireAt(x: number): number {
+  const t = (x % WIRE_SPAN) / WIRE_SPAN;
+  return round(WIRE_TOP + WIRE_SAG * 4 * t * (1 - t));
+}
+
+/** A quadratic curve per span traces the same sag as wireAt. */
+export function wirePath(): string {
+  let d = `M0 ${WIRE_TOP}`;
+  for (let x = 0; x < ART_WIDTH; x += WIRE_SPAN) d += ` Q${x + WIRE_SPAN / 2} ${WIRE_TOP + WIRE_SAG * 2} ${x + WIRE_SPAN} ${WIRE_TOP}`;
+  return d;
+}
+
 export interface Hanging {
   x: number;
+  /** Where the string meets the wire. */
+  top: number;
   /** Length of the string the glyph hangs from. */
   length: number;
   glyph: string;
@@ -42,45 +61,23 @@ export interface Hanging {
 
 const glyphs = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+", "−", "×", "=", "÷", "%"] as const;
 
-/** Logic and numbers: digits and signs hanging from the rule like bunting. */
+/** Logic and numbers: digits and signs hanging from a wire like bunting. */
 export function hangingArt(): Hanging[] {
   const rand = seeded(23);
   const items: Hanging[] = [];
   for (let x = 14; x < ART_WIDTH - 10; x += 30 + rand() * 18) {
-    items.push({ x: round(x), length: Math.round(3 + rand() * 19), glyph: pick(rand, glyphs) });
+    const at = round(x);
+    items.push({ x: at, top: wireAt(at), length: Math.round(3 + rand() * 13), glyph: pick(rand, glyphs) });
   }
   return items;
 }
 
-export interface Sort {
-  x: number;
-  size: number;
-  heavy: boolean;
-  char: string;
-}
-
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-/** Words: the alphabet as a type specimen, capital and small letter in pairs of different sizes and weights. */
-export function typeArt(): Sort[] {
-  const rand = seeded(37);
-  const sorts: Sort[] = [];
-  for (let x = 4, i = 0; x < ART_WIDTH - 10; i++) {
-    const size = pick(rand, [16, 20, 26, 32]);
-    const heavy = rand() > 0.45;
-    const width = size * (heavy ? 0.6 : 0.62);
-    const capital = ALPHABET[i % ALPHABET.length];
-    for (const char of [capital, capital.toLowerCase()]) {
-      sorts.push({ x: round(x), size, heavy, char });
-      x += width + 1;
-    }
-    x += 8 + rand() * 8;
-  }
-  return sorts;
+/** Words: the alphabet in capitals, set solid as one line of type, long enough to cross the bar. */
+export function typeArt(): { text: string; size: number } {
+  return { text: ALPHABET.repeat(3), size: 30 };
 }
-
-/** Baseline for the type, leaving room for g, j, p, q and y to hang below. */
-export const TYPE_BASELINE = 31;
 
 export type FilmIcon = "note" | "camera" | "ball" | "question";
 

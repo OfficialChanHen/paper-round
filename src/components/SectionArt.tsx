@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Category } from "@/data/games";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ART_HEIGHT, ART_WIDTH, FRAME, TYPE_BASELINE, filmArt, hangingArt, routeArt, typeArt, type FilmIcon } from "@/lib/section-art";
+import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, hangingArt, routeArt, typeArt, wirePath, type FilmIcon } from "@/lib/section-art";
 
 const route = routeArt();
 const hanging = hangingArt();
@@ -43,31 +43,27 @@ function Route() {
 }
 
 function Hanging() {
-  return hanging.map((h) => (
-    <g key={h.x} className="art-swing" style={{ ...delay(h.x), transformOrigin: `${h.x}px 0px` }}>
-      <line x1={h.x} x2={h.x} y1={0} y2={h.length} stroke="currentColor" strokeWidth="1" />
-      <text x={h.x} y={h.length + 15} textAnchor="middle" fill="currentColor" className="font-display" fontSize="17" fontWeight="900">
-        {h.glyph}
-      </text>
-    </g>
-  ));
+  return (
+    <>
+      <path d={wirePath()} fill="none" stroke="currentColor" strokeWidth="2" />
+      {hanging.map((h) => (
+        <g key={h.x} className="art-swing" style={{ ...delay(h.x), transformOrigin: `${h.x}px ${h.top}px` }}>
+          <line x1={h.x} x2={h.x} y1={h.top} y2={h.top + h.length} stroke="currentColor" strokeWidth="1.6" />
+          <text x={h.x} y={h.top + h.length + 15} textAnchor="middle" fill="currentColor" className="font-display" fontSize="17" fontWeight="900">
+            {h.glyph}
+          </text>
+        </g>
+      ))}
+    </>
+  );
 }
 
 function Type() {
-  return type.map((s) => (
-    <text
-      key={s.x}
-      className={`art-drop ${s.heavy ? "font-display" : "font-sans"}`}
-      style={delay(s.x)}
-      x={s.x}
-      y={TYPE_BASELINE}
-      fill="currentColor"
-      fontSize={s.size}
-      fontWeight={s.heavy ? 900 : 400}
-    >
-      {s.char}
+  return (
+    <text className="art-type font-display" x="2" y="32" fill="currentColor" fontSize={type.size} fontWeight="900" letterSpacing="1">
+      {type.text}
     </text>
-  ));
+  );
 }
 
 const pictures: Record<FilmIcon, React.ReactNode> = {

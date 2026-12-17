@@ -322,13 +322,13 @@ export function GameBoard() {
       )}
 
       {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 sm:mt-12">
+        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-3 sm:mt-6">
           <h2
             id={`sec-${section.id}`}
-            className="relative isolate flex items-baseline gap-3 pb-2 font-display text-3xl font-black sm:text-4xl"
+            className="relative isolate flex items-baseline gap-3 pt-5 pb-2 font-display text-3xl font-black sm:pt-12 sm:text-4xl"
           >
             {section.kind && (
-              <SectionArt kind={section.kind} animate className="section-backdrop absolute inset-x-0 bottom-0 -z-10 h-16 sm:h-24" />
+              <SectionArt kind={section.kind} animate className="section-backdrop absolute inset-0 -z-10 h-full" />
             )}
             <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">

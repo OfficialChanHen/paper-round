@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, ART_WIDTH, filmArt, hangingArt, routeArt, typeArt } from "./section-art";
+import { ART_HEIGHT, ART_WIDTH, filmArt, hangingArt, routeArt, typeArt, wireAt } from "./section-art";
 
 const inside = (x: number, y: number) => x >= 0 && x <= ART_WIDTH && y >= 0 && y <= ART_HEIGHT;
 
@@ -33,27 +33,26 @@ describe("hangingArt", () => {
     expect(items.some((i) => /[+−×=÷]/.test(i.glyph))).toBe(true);
   });
 
-  it("keeps every glyph inside the bar", () => {
-    for (const item of items) expect(item.length + 14).toBeLessThanOrEqual(ART_HEIGHT);
+  it("ties every string to the wire and keeps every glyph inside the bar", () => {
+    for (const item of items) {
+      expect(item.top).toBeCloseTo(wireAt(item.x), 1);
+      expect(item.top + item.length + 16).toBeLessThanOrEqual(ART_HEIGHT);
+    }
     expect(items.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
+  });
+
+  it("lets the wire sag between its hooks", () => {
+    expect(wireAt(0)).toBe(1);
+    expect(wireAt(100)).toBeGreaterThan(wireAt(20));
   });
 });
 
 describe("typeArt", () => {
-  const sorts = typeArt();
-
-  it("sets letters of several sizes on one baseline without overlapping", () => {
-    expect(new Set(sorts.map((s) => s.size)).size).toBeGreaterThan(3);
-    for (const [i, sort] of sorts.entries()) {
-      if (i > 0) expect(sort.x).toBeGreaterThan(sorts[i - 1].x + sorts[i - 1].size * 0.5);
-      expect(sort.size).toBeLessThanOrEqual(ART_HEIGHT - 6);
-    }
-    expect(sorts.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
-  });
-
-  it("runs through the alphabet in order, capital then small letter", () => {
-    expect(sorts.slice(0, 6).map((s) => s.char).join("")).toBe("AaBbCc");
-    expect(sorts.map((s) => s.char).join("")).toContain("XxYyZz");
+  it("sets the alphabet in capitals, in order, with nothing between the letters", () => {
+    const { text } = typeArt();
+    expect(text.startsWith("ABCDEFGHIJKLMNOPQRSTUVWXYZABC")).toBe(true);
+    expect(text).toMatch(/^[A-Z]+$/);
+    expect(text.length).toBeGreaterThan(70);
   });
 });
 
