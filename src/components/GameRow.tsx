@@ -35,7 +35,7 @@ export function GameRow({ game, played, score, favorite, onTogglePlayed, onToggl
         aria-pressed={favorite}
         aria-label={`Favorite ${game.name}`}
         onClick={onToggleFavorite}
-        className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft transition-transform duration-100 hover:bg-cobalt-wash hover:text-cobalt active:scale-90 aria-pressed:text-cobalt"
+        className="icon-button grid size-11 shrink-0 place-items-center text-ink-soft transition-transform duration-100 hover:text-cobalt active:scale-90 aria-pressed:text-cobalt"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill={favorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
           <path d="M12 3 L14.6 8.9 L21 9.5 L16.2 13.8 L17.6 20.1 L12 16.8 L6.4 20.1 L7.8 13.8 L3 9.5 L9.4 8.9 Z" />

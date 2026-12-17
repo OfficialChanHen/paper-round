@@ -802,3 +802,33 @@ html[data-returning] .paper-body[data-loading] {
   --cobalt-wash: #e3ebfb;
   background-color: var(--cobalt-wash);
 }
+
+/* The tap area stays 44px; the visible circle sits inside it so it never touches a neighbour. */
+.icon-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.icon-button::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 9999px;
+  transition: background-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .icon-button:hover::before {
+    background-color: var(--icon-hover, var(--cobalt-wash));
+  }
+}
+
+.icon-button:focus-visible {
+  outline: none;
+}
+
+.icon-button:focus-visible::before {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}

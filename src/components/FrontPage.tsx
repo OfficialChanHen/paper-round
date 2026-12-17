@@ -44,7 +44,7 @@ function useNextEdition(): string | null {
 type Fold = "closed" | "open" | "closing";
 
 const strip = "min-h-12 rounded-full border-2 border-ink px-3 text-sm font-bold sm:px-5 sm:text-base hover:bg-ink hover:text-paper";
-const turn = "grid size-11 place-items-center rounded-full hover:bg-ink hover:text-paper disabled:invisible";
+const turn = "icon-button grid size-11 place-items-center [--icon-hover:var(--ink)] hover:text-paper disabled:invisible";
 
 function Chevron({ d }: { d: string }) {
   return (

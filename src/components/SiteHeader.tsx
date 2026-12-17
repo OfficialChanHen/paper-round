@@ -20,7 +20,7 @@ export function SiteHeader() {
           <Link
             href="/settings"
             aria-label="Settings"
-            className="group grid size-12 place-items-center rounded-full text-ink-soft hover:bg-cobalt-wash hover:text-ink"
+            className="icon-button group grid size-12 place-items-center text-ink-soft hover:text-ink"
           >
             <svg
               viewBox="0 0 24 24"

@@ -75,7 +75,7 @@ export function GameCard({ game, played, score, favorite, onTogglePlayed, onTogg
           aria-pressed={favorite}
           aria-label={`Favorite ${game.name}`}
           onClick={onToggleFavorite}
-          className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-soft transition-transform duration-100 active:scale-90 hover:bg-cobalt-wash hover:text-cobalt aria-pressed:text-cobalt"
+          className="icon-button -mt-2 -mr-2 grid size-11 shrink-0 place-items-center text-ink-soft transition-transform duration-100 active:scale-90 hover:text-cobalt aria-pressed:text-cobalt"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill={favorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
             <path d="M12 3 L14.6 8.9 L21 9.5 L16.2 13.8 L17.6 20.1 L12 16.8 L6.4 20.1 L7.8 13.8 L3 9.5 L9.4 8.9 Z" />

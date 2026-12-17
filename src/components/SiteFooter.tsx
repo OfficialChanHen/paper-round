@@ -34,7 +34,7 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                   aria-label={`${link.label} (opens in new tab)`}
                   title={link.label}
-                  className="grid size-11 place-items-center rounded-full hover:bg-cobalt-wash hover:text-ink"
+                  className="icon-button grid size-11 place-items-center hover:text-ink"
                 >
                   <CreatorIcon label={link.label} />
                 </a>
