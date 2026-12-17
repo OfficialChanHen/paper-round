@@ -70,27 +70,111 @@ export function floatArt(): Floating[] {
   return items;
 }
 
-export type WordIcon = "crossword" | "book" | "pencil" | "bubble" | "quotes" | "hive" | "tiles" | "magnifier";
+/** Shelf lines: the underside of the top board, the top of the shelf, and how thick an upright is. */
+export const SHELF = { top: 4, base: 36, board: 3 };
 
-const wordIcons: WordIcon[] = ["crossword", "book", "pencil", "bubble", "quotes", "hive", "tiles", "magnifier"];
+export interface Book {
+  pose: "upright" | "lying" | "leaning";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Degrees, turned about the pivot. */
+  rotate: number;
+  pivot: [number, number];
+  bay: number;
+  group: number;
+}
 
-export const WORD_STEP = 60;
+const between = (rand: () => number, low: number, high: number) => round(low + rand() * (high - low));
 
-/** Words: a tidy row of word-puzzle pictures, like a printer's ornament line. */
-export function wordArt(): { x: number; icon: WordIcon }[] {
-  const rand = seeded(41);
-  const order: WordIcon[] = [];
-  while (order.length * WORD_STEP < ART_WIDTH) {
-    const pass = [...wordIcons];
-    // Fisher-Yates, so the order is the same wherever it runs (sort with a random comparator isn't).
-    for (let i = pass.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pass[i], pass[j]] = [pass[j], pass[i]];
-    }
-    if (pass[0] === order.at(-1)) pass.push(pass.shift()!);
-    order.push(...pass);
+/** Words: a bookcase across the bar, its bays filled with runs, piles and leaning books. */
+export function shelfArt(): { bays: { x: number; width: number }[]; books: Book[] } {
+  const rand = seeded(7);
+  const { base, board } = SHELF;
+  const bays: { x: number; width: number }[] = [];
+  for (let x = 0; x < ART_WIDTH; ) {
+    const width = Math.round(between(rand, 130, 180));
+    bays.push({ x, width });
+    x += width;
   }
-  return order.slice(0, Math.ceil((ART_WIDTH - 24) / WORD_STEP)).map((icon, i) => ({ x: 24 + i * WORD_STEP, icon }));
+
+  const books: Book[] = [];
+  let group = 0;
+  const upright = (x: number, width: number, height: number, bay: number): Book => ({
+    pose: "upright", x, y: base - height, width, height, rotate: 0, pivot: [x, base], bay, group,
+  });
+
+  bays.forEach((bay, b) => {
+    const end = bay.x + bay.width - 2;
+    let cursor = bay.x + board + between(rand, 2, 8);
+    let last: "upright" | "lying" | null = null;
+    for (;;) {
+      if (last === "upright" && rand() < 0.7) {
+        const support = books.at(-1)!;
+        const angle = Math.round(between(rand, 14, 24));
+        const a = (angle * Math.PI) / 180;
+        const count = rand() < 0.6 ? 2 : 3;
+        const lean: Book[] = [];
+        let pivot = 0;
+        for (let i = 0; i < count; i++) {
+          const width = between(rand, 4, 7);
+          let height = between(rand, 18, 28);
+          if (i === 0) {
+            height = Math.min(height, Math.floor((support.height - 1) / Math.cos(a)));
+            pivot = support.x + support.width + height * Math.sin(a);
+          } else pivot += lean[i - 1].width / Math.cos(a);
+          lean.push({ pose: "leaning", x: pivot, y: base - height, width, height, rotate: -angle, pivot: [pivot, base], bay: b, group });
+        }
+        const right = pivot + lean.at(-1)!.width * Math.cos(a);
+        if (right <= end) {
+          books.push(...lean);
+          group++;
+          cursor = right + between(rand, 4, 12);
+          last = null;
+          continue;
+        }
+      }
+
+      if (last !== "lying" && rand() < 0.35) {
+        const count = 2 + Math.floor(rand() * 3);
+        const pile = Array.from({ length: count }, () => ({ length: between(rand, 18, 30), thick: between(rand, 4, 6), shift: between(rand, -3, 3) }));
+        const lefts = pile.map((p) => p.shift - p.length / 2);
+        const left = Math.min(...lefts);
+        const right = Math.max(...pile.map((p, i) => lefts[i] + p.length));
+        if (cursor + right - left > end) break;
+        let top = base;
+        pile.forEach((p, i) => {
+          top -= p.thick;
+          const x = round(cursor + lefts[i] - left);
+          books.push({ pose: "lying", x, y: top, width: p.length, height: p.thick, rotate: 0, pivot: [x, base], bay: b, group });
+        });
+        group++;
+        cursor += right - left + between(rand, 4, 12);
+        last = "lying";
+        continue;
+      }
+
+      const count = 3 + Math.floor(rand() * 4);
+      const run: Book[] = [];
+      let x = cursor;
+      for (let i = 0; i < count; i++) {
+        const book = upright(x, between(rand, 4, 8), between(rand, 18, 30), b);
+        x = round(x + book.width);
+        book.x = round(book.x);
+        run.push(book);
+      }
+      if (x > end) break;
+      books.push(...run);
+      group++;
+      cursor = x;
+      last = "upright";
+      if (rand() < 0.5) {
+        cursor += between(rand, 4, 12);
+      }
+    }
+  });
+  return { bays, books };
 }
 
 export type FilmIcon = "note" | "camera" | "ball" | "question";

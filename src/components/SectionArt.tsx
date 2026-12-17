@@ -3,12 +3,14 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Category } from "@/data/games";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, floatArt, routeArt, routeProgress, wordArt, type FilmIcon, type WordIcon } from "@/lib/section-art";
+import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, floatArt, routeArt, routeProgress, SHELF, shelfArt, type Book, type FilmIcon } from "@/lib/section-art";
 
 const route = routeArt();
 const along = routeProgress(route);
 const floating = floatArt();
-const words = wordArt();
+const shelf = shelfArt();
+const shelfGroups = new Map<number, Book[]>();
+for (const book of shelf.books) shelfGroups.set(book.group, [...(shelfGroups.get(book.group) ?? []), book]);
 const film = filmArt();
 
 /** Each part starts its entrance a little later the further right it sits. */
@@ -62,69 +64,31 @@ function Floating() {
   ));
 }
 
-const wordPictures: Record<WordIcon, React.ReactNode> = {
-  crossword: (
+function Shelf() {
+  const { top, base, board } = SHELF;
+  return (
     <>
-      <rect x="3" y="3" width="18" height="18" />
-      <path d="M9 3 V21 M15 3 V21 M3 9 H21 M3 15 H21" />
-      <rect x="9" y="3" width="6" height="6" fill="currentColor" />
-      <rect x="3" y="15" width="6" height="6" fill="currentColor" />
-      <rect x="15" y="9" width="6" height="6" fill="currentColor" />
-    </>
-  ),
-  book: <path d="M12 6.5 C9.5 4.8 6.5 4.5 3 5 V19 C6.5 18.5 9.5 18.8 12 20.5 C14.5 18.8 17.5 18.5 21 19 V5 C17.5 4.5 14.5 4.8 12 6.5 Z M12 6.5 V20.5" />,
-  pencil: (
-    <>
-      <path d="M15.5 4.5 L19.5 8.5 L8.5 19.5 L3.5 20.5 L4.5 15.5 Z" />
-      <path d="M13.5 6.5 L17.5 10.5" />
-    </>
-  ),
-  bubble: (
-    <>
-      <path d="M4 5 H20 V16 H11 L6.5 20 V16 H4 Z" />
-      <path d="M7.5 9 H16.5 M7.5 12.5 H13.5" />
-    </>
-  ),
-  quotes: (
-    <path
-      d="M4 11 C4 7.5 6 5.5 9 5 L9.5 6.8 C7.8 7.4 7 8.6 7 10 H10 V17 H4 Z M14 11 C14 7.5 16 5.5 19 5 L19.5 6.8 C17.8 7.4 17 8.6 17 10 H20 V17 H14 Z"
-      fill="currentColor"
-    />
-  ),
-  hive: (
-    <path d="M8 3.5 L11.5 5.5 V9.5 L8 11.5 L4.5 9.5 V5.5 Z M16 3.5 L19.5 5.5 V9.5 L16 11.5 L12.5 9.5 V5.5 Z M12 11 L15.5 13 V17 L12 19 L8.5 17 V13 Z" />
-  ),
-  tiles: (
-    <>
-      <rect x="1.5" y="8.5" width="6" height="7" rx="1" />
-      <rect x="9" y="8.5" width="6" height="7" rx="1" fill="currentColor" />
-      <rect x="16.5" y="8.5" width="6" height="7" rx="1" />
-    </>
-  ),
-  magnifier: (
-    <>
-      <circle cx="10" cy="10" r="6" />
-      <path d="M14.5 14.5 L20.5 20.5 M7.5 10 H12.5" />
-    </>
-  ),
-};
-
-function Words() {
-  return words.map((w) => (
-    <g key={w.x} transform={`translate(${w.x - 12} 8)`}>
-      <g
-        className="art-pop"
-        style={{ ...delay(w.x), transformOrigin: `${w.x}px 20px` }}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {wordPictures[w.icon]}
+      <g fill="currentColor">
+        <rect x={0} y={top - 2.5} width={ART_WIDTH} height={2.5} />
+        <rect x={0} y={base} width={ART_WIDTH} height={3.5} />
+        {[...shelf.bays.map((bay) => bay.x), ART_WIDTH - board].map((x) => (
+          <rect key={x} x={x} y={top - 2.5} width={board} height={base - top + 6} />
+        ))}
       </g>
-    </g>
-  ));
+      {[...shelfGroups.entries()].map(([group, books]) => (
+        <g key={group} className="art-drift" style={delay(books[0].x)} fill="currentColor" fillOpacity={0.3} stroke="currentColor" strokeWidth={1.2}>
+          {books.map((b, i) => (
+            <g key={i} transform={b.rotate ? `rotate(${b.rotate} ${b.pivot[0]} ${b.pivot[1]})` : undefined}>
+              <rect x={b.x + 0.6} y={b.y + 0.6} width={b.width - 1.2} height={b.height - 1.2} />
+              {b.pose !== "lying" && b.height > 22 && (b.group + i) % 2 === 0 && (
+                <path d={`M${b.x + 0.6} ${b.y + 4} H${b.x + b.width - 0.6} M${b.x + 0.6} ${b.y + 6.5} H${b.x + b.width - 0.6}`} strokeWidth={0.8} />
+              )}
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  );
 }
 
 const pictures: Record<FilmIcon, React.ReactNode> = {
@@ -178,7 +142,7 @@ function Film() {
   );
 }
 
-const art: Record<Category, () => React.ReactNode> = { geography: Route, logic: Floating, words: Words, trivia: Film };
+const art: Record<Category, () => React.ReactNode> = { geography: Route, logic: Floating, words: Shelf, trivia: Film };
 
 interface SectionArtProps {
   kind: Category;

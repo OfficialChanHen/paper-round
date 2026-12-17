@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, ART_WIDTH, filmArt, floatArt, routeArt, routeProgress, wordArt } from "./section-art";
+import { ART_HEIGHT, ART_WIDTH, filmArt, floatArt, routeArt, routeProgress, SHELF, shelfArt, type Book } from "./section-art";
 
 const inside = (x: number, y: number) => x >= 0 && x <= ART_WIDTH && y >= 0 && y <= ART_HEIGHT;
 
@@ -50,20 +50,88 @@ describe("floatArt", () => {
   });
 });
 
-describe("wordArt", () => {
-  const icons = wordArt();
+describe("shelfArt", () => {
+  const { bays, books } = shelfArt();
+  const corners = (b: Book) => {
+    const a = (b.rotate * Math.PI) / 180;
+    const [px, py] = b.pivot;
+    return [
+      [b.x, b.y],
+      [b.x + b.width, b.y],
+      [b.x, b.y + b.height],
+      [b.x + b.width, b.y + b.height],
+    ].map(([x, y]) => [px + (x - px) * Math.cos(a) - (y - py) * Math.sin(a), py + (x - px) * Math.sin(a) + (y - py) * Math.cos(a)]);
+  };
 
-  it("lines up every word-puzzle picture, never the same one twice in a row", () => {
-    expect(new Set(icons.map((i) => i.icon))).toEqual(
-      new Set(["crossword", "book", "pencil", "bubble", "quotes", "hive", "tiles", "magnifier"]),
-    );
-    for (let i = 1; i < icons.length; i++) expect(icons[i].icon).not.toBe(icons[i - 1].icon);
+  it("builds the same shelf on every visit", () => {
+    expect(shelfArt()).toEqual({ bays, books });
   });
 
-  it("spaces them evenly across the bar", () => {
-    const gaps = new Set(icons.slice(1).map((icon, i) => icon.x - icons[i].x));
-    expect(gaps.size).toBe(1);
-    expect(icons.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
+  it("encloses the whole bar in bays with a board at each end", () => {
+    expect(bays[0].x).toBe(0);
+    expect(bays.at(-1)!.x + bays.at(-1)!.width).toBeGreaterThanOrEqual(ART_WIDTH);
+    for (let i = 1; i < bays.length; i++) expect(bays[i].x).toBe(bays[i - 1].x + bays[i - 1].width);
+    expect(bays.length).toBeGreaterThan(3);
+  });
+
+  it("stands every book on the shelf or on the pile below it, inside its bay and under the top board", () => {
+    for (const book of books) {
+      const points = corners(book);
+      const ys = points.map(([, y]) => y);
+      const xs = points.map(([x]) => x);
+      const onShelf = book.pose !== "lying" || books.find((other) => other.group === book.group) === book;
+      if (onShelf) expect(Math.max(...ys)).toBeCloseTo(SHELF.base, 1);
+      else expect(Math.max(...ys)).toBeLessThan(SHELF.base);
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(SHELF.top);
+      const bay = bays[book.bay];
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(bay.x + SHELF.board - 0.01);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(bay.x + bay.width + 0.01);
+    }
+  });
+
+  it("mixes upright, stacked and leaning books", () => {
+    expect(books.some((b) => b.pose === "upright")).toBe(true);
+    expect(books.some((b) => b.pose === "lying")).toBe(true);
+    expect(books.some((b) => b.pose === "leaning")).toBe(true);
+  });
+
+  it("keeps books together in groups that never overlap", () => {
+    const groups = Map.groupBy(books, (b) => b.group);
+    expect([...groups.values()].some((g) => g.length >= 3)).toBe(true);
+    const spans = [...groups.values()].map((g) => {
+      const xs = g.flatMap((b) => corners(b).map(([x]) => x));
+      return [Math.min(...xs), Math.max(...xs)];
+    });
+    spans.sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < spans.length; i++) expect(spans[i][0]).toBeGreaterThanOrEqual(spans[i - 1][1] - 0.01);
+  });
+
+  it("puts upright books in a run spine to spine and lying books one on another", () => {
+    for (const g of Map.groupBy(books, (b) => b.group).values()) {
+      for (let i = 1; i < g.length; i++) {
+        if (g[i].pose === "upright") expect(g[i].x).toBeCloseTo(g[i - 1].x + g[i - 1].width, 5);
+        if (g[i].pose === "lying") expect(g[i].y + g[i].height).toBeCloseTo(g[i - 1].y, 5);
+      }
+    }
+  });
+
+  it("shows every pose and a closed bay in the stretch a phone can see", () => {
+    const seen = books.filter((b) => b.x < 240);
+    expect(new Set(seen.map((b) => b.pose))).toEqual(new Set(["upright", "lying", "leaning"]));
+    expect(bays[1].x).toBeLessThan(200);
+  });
+
+  it("leans books together at one angle against an upright book", () => {
+    const leaning = Map.groupBy(books.filter((b) => b.pose === "leaning"), (b) => b.group);
+    for (const g of leaning.values()) {
+      expect(g.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(g.map((b) => b.rotate)).size).toBe(1);
+      const support = books[books.indexOf(g[0]) - 1];
+      expect(support.pose).toBe("upright");
+      const [top] = corners(g[0]).sort((a, b) => a[0] - b[0]);
+      expect(top[0]).toBeCloseTo(support.x + support.width, 5);
+      expect(top[1]).toBeGreaterThanOrEqual(support.y);
+    }
   });
 });
 
