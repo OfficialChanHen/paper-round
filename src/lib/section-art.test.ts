@@ -69,7 +69,7 @@ describe("shelfArt", () => {
 
   it("encloses the whole bar in bays with a board at each end", () => {
     expect(bays[0].x).toBe(0);
-    expect(bays.at(-1)!.x + bays.at(-1)!.width).toBeGreaterThanOrEqual(ART_WIDTH);
+    expect(bays.at(-1)!.x + bays.at(-1)!.width).toBe(ART_WIDTH - SHELF.board);
     for (let i = 1; i < bays.length; i++) expect(bays[i].x).toBe(bays[i - 1].x + bays[i - 1].width);
     expect(bays.length).toBeGreaterThan(3);
   });
@@ -137,8 +137,65 @@ describe("shelfArt", () => {
 
 describe("filmArt", () => {
   it("fills the strip with frames, each showing one of the four pictures", () => {
-    const frames = filmArt();
+    const { frames } = filmArt();
     expect(frames.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 60);
     expect(new Set(frames.map((f) => f.icon))).toEqual(new Set(["note", "camera", "ball", "question"]));
+  });
+});
+
+describe("every drawing fits the width it is given", () => {
+  const widths = [214, 263, 517, 1200];
+
+  it.each(widths)("the route ends on a whole stop inside %i", (width) => {
+    const stops = routeArt(width);
+    expect(stops.at(-1)!.x).toBeLessThanOrEqual(width - 6);
+    expect(stops.at(-1)!.x).toBeGreaterThan(width - 90);
+  });
+
+  it.each(widths)("the numbers stay inside %i", (width) => {
+    const items = floatArt(width);
+    expect(items.at(-1)!.x).toBeLessThanOrEqual(width - 14);
+    expect(items.at(-1)!.x).toBeGreaterThan(width - 80);
+  });
+
+  it.each(widths)("the bookcase closes with a board at %i", (width) => {
+    const { bays, books } = shelfArt(width);
+    const last = bays.at(-1)!;
+    expect(last.x + last.width).toBe(width - SHELF.board);
+    expect(Math.min(...bays.map((b) => b.width))).toBeGreaterThanOrEqual(60);
+    for (const book of books) expect(book.x + book.width).toBeLessThanOrEqual(bays[book.bay].x + bays[book.bay].width);
+  });
+
+  it.each(widths)("fills every bay with books, no wide empty stretches, at %i", (width) => {
+    const { bays, books } = shelfArt(width);
+    bays.forEach((bay, b) => {
+      const spans = [...Map.groupBy(books.filter((book) => book.bay === b), (book) => book.group).values()]
+        .map((g) => {
+          const xs = g.flatMap((book) => {
+            const a = (book.rotate * Math.PI) / 180;
+            return [book.x, book.x + book.width].flatMap((x) =>
+              [book.y, book.y + book.height].map((y) => book.pivot[0] + (x - book.pivot[0]) * Math.cos(a) - (y - book.pivot[1]) * Math.sin(a)),
+            );
+          });
+          return [Math.min(...xs), Math.max(...xs)];
+        })
+        .sort((p, q) => p[0] - q[0]);
+      const edges = [bay.x + SHELF.board, ...spans.flat(), bay.x + bay.width];
+      for (let i = 0; i < edges.length; i += 2) expect(edges[i + 1] - edges[i], `bay ${b}`).toBeLessThanOrEqual(7);
+    });
+  });
+
+  it("keeps the first bay the same at every width", () => {
+    const wide = shelfArt(1200);
+    const narrow = shelfArt(517);
+    expect(narrow.bays[0]).toEqual(wide.bays[0]);
+    expect(narrow.books.filter((b) => b.bay === 0)).toEqual(wide.books.filter((b) => b.bay === 0));
+  });
+
+  it.each(widths)("the film strip ends on a whole frame at %i", (width) => {
+    const { frame, frames } = filmArt(width);
+    expect(frames.length * frame).toBeCloseTo(width, 5);
+    expect(frame).toBeGreaterThanOrEqual(40);
+    expect(frame).toBeLessThanOrEqual(60);
   });
 });

@@ -1,22 +1,21 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Category } from "@/data/games";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, floatArt, routeArt, routeProgress, SHELF, shelfArt, type Book, type FilmIcon } from "@/lib/section-art";
+import { ART_HEIGHT, ART_WIDTH, filmArt, floatArt, routeArt, routeProgress, SHELF, shelfArt, type Book, type FilmIcon } from "@/lib/section-art";
 
-const route = routeArt();
-const along = routeProgress(route);
-const floating = floatArt();
-const shelf = shelfArt();
-const shelfGroups = new Map<number, Book[]>();
-for (const book of shelf.books) shelfGroups.set(book.group, [...(shelfGroups.get(book.group) ?? []), book]);
-const film = filmArt();
+interface ArtProps {
+  /** Width of the drawing in its own units, matched to the box it fills so nothing is cut off. */
+  width: number;
+}
 
 /** Each part starts its entrance a little later the further right it sits. */
-const delay = (x: number) => ({ "--delay": `${Math.round((x / ART_WIDTH) * 260)}ms` }) as CSSProperties;
+const delay = (x: number, width: number) => ({ "--delay": `${Math.round((x / width) * 260)}ms` }) as CSSProperties;
 
-function Route() {
+function Route({ width }: ArtProps) {
+  const route = routeArt(width);
+  const along = routeProgress(route);
   return (
     <>
       <polyline
@@ -45,9 +44,9 @@ function Route() {
   );
 }
 
-function Floating() {
-  return floating.map((f) => (
-    <g key={f.x} className="art-drift" style={delay(f.x)}>
+function Floating({ width }: ArtProps) {
+  return floatArt(width).map((f) => (
+    <g key={f.x} className="art-drift" style={delay(f.x, width)}>
       <text
         x={f.x}
         y={f.y}
@@ -64,19 +63,22 @@ function Floating() {
   ));
 }
 
-function Shelf() {
+function Shelf({ width }: ArtProps) {
   const { top, base, board } = SHELF;
+  const shelf = shelfArt(width);
+  const groups = new Map<number, Book[]>();
+  for (const book of shelf.books) groups.set(book.group, [...(groups.get(book.group) ?? []), book]);
   return (
     <>
       <g fill="currentColor">
-        <rect x={0} y={top - 2.5} width={ART_WIDTH} height={2.5} />
-        <rect x={0} y={base} width={ART_WIDTH} height={3.5} />
-        {[...shelf.bays.map((bay) => bay.x), ART_WIDTH - board].map((x) => (
+        <rect x={0} y={top - 2.5} width={width} height={2.5} />
+        <rect x={0} y={base} width={width} height={3.5} />
+        {[...shelf.bays.map((bay) => bay.x), width - board].map((x) => (
           <rect key={x} x={x} y={top - 2.5} width={board} height={base - top + 6} />
         ))}
       </g>
-      {[...shelfGroups.entries()].map(([group, books]) => (
-        <g key={group} className="art-drift" style={delay(books[0].x)} fill="currentColor" fillOpacity={0.3} stroke="currentColor" strokeWidth={1.2}>
+      {[...groups.entries()].map(([group, books]) => (
+        <g key={group} className="art-drift" style={delay(books[0].x, width)} fill="currentColor" fillOpacity={0.3} stroke="currentColor" strokeWidth={1.2}>
           {books.map((b, i) => (
             <g key={i} transform={b.rotate ? `rotate(${b.rotate} ${b.pivot[0]} ${b.pivot[1]})` : undefined}>
               <rect x={b.x + 0.6} y={b.y + 0.6} width={b.width - 1.2} height={b.height - 1.2} />
@@ -120,20 +122,22 @@ const pictures: Record<FilmIcon, React.ReactNode> = {
   ),
 };
 
-function Film() {
+function Film({ width }: ArtProps) {
+  const { frame, frames } = filmArt(width);
+  const holes = Array.from({ length: Math.floor((width + frame - 4) / 8) }, (_, i) => -frame + i * 8 + 2);
   return (
-    <g className="art-advance">
-      <rect x={-FRAME} y="3" width={ART_WIDTH + FRAME * 2} height="34" fill="currentColor" />
-      {Array.from({ length: (ART_WIDTH + FRAME * 2) / 8 }, (_, i) => -FRAME + i * 8 + 2).map((x) => (
+    <g className="art-advance" style={{ "--frame": `${frame}px` } as CSSProperties}>
+      <rect x={-frame} y="3" width={width + frame} height="34" fill="currentColor" />
+      {holes.map((x) => (
         <g key={x} fill="var(--paper)">
           <rect x={x} y="6" width="4" height="3" rx="0.5" />
           <rect x={x} y="31" width="4" height="3" rx="0.5" />
         </g>
       ))}
-      {[{ x: -FRAME, icon: film.at(-1)!.icon }, ...film].map((f) => (
+      {[{ x: -frame, icon: frames.at(-1)!.icon }, ...frames].map((f) => (
         <g key={f.x}>
-          <rect x={f.x + 4} y="11.5" width={FRAME - 8} height="17" fill="var(--paper)" />
-          <g transform={`translate(${f.x + FRAME / 2 - 7} 13) scale(0.875)`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <rect x={f.x + 4} y="11.5" width={frame - 8} height="17" fill="var(--paper)" />
+          <g transform={`translate(${f.x + frame / 2 - 7} 13) scale(0.875)`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             {pictures[f.icon]}
           </g>
         </g>
@@ -142,7 +146,7 @@ function Film() {
   );
 }
 
-const art: Record<Category, () => React.ReactNode> = { geography: Route, logic: Floating, words: Shelf, trivia: Film };
+const art: Record<Category, (props: ArtProps) => React.ReactNode> = { geography: Route, logic: Floating, words: Shelf, trivia: Film };
 
 interface SectionArtProps {
   kind: Category;
@@ -153,15 +157,24 @@ interface SectionArtProps {
 
 export function SectionArt({ kind, className = "", animate = false }: SectionArtProps) {
   const ref = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
   const Art = art[kind];
+
+  // Lay the drawing out for the box it fills; until measured, the wide copy is cropped instead.
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!svg || !("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver(() => {
+      if (svg.clientHeight) setWidth(Math.round(((ART_HEIGHT * svg.clientWidth) / svg.clientHeight) * 10) / 10);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
 
   // Set before paint so the drawing never shows finished and then restarts.
   useLayoutEffect(() => {
     const svg = ref.current;
     if (!animate || !svg || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
-    // Time the drawing to the part on screen, so a phone sees the whole route arrive too.
-    const shown = Math.min(1, svg.clientWidth / ((ART_WIDTH * svg.clientHeight) / ART_HEIGHT || ART_WIDTH));
-    svg.style.setProperty("--draw", `${Math.round(800 / Math.max(shown, 0.1))}ms`);
     svg.dataset.art = "waiting";
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -175,14 +188,14 @@ export function SectionArt({ kind, className = "", animate = false }: SectionArt
   return (
     <svg
       ref={ref}
-      viewBox={`0 0 ${ART_WIDTH} ${ART_HEIGHT}`}
-      preserveAspectRatio="xMinYMid slice"
+      viewBox={`0 0 ${width ?? ART_WIDTH} ${ART_HEIGHT}`}
+      preserveAspectRatio={width ? "xMinYMid meet" : "xMinYMid slice"}
       aria-hidden="true"
       focusable="false"
       data-section-art={animate ? kind : undefined}
       className={`block w-full overflow-hidden ${className}`}
     >
-      <Art />
+      <Art width={width ?? ART_WIDTH} />
     </svg>
   );
 }

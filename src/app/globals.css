@@ -543,7 +543,7 @@ body {
 
 @keyframes art-advance {
   from {
-    transform: translateX(-48px);
+    transform: translateX(calc(var(--frame, 48px) * -1));
   }
 }
 

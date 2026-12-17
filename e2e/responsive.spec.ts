@@ -70,3 +70,16 @@ test.describe("with reduced motion", () => {
     await expect(page.locator('[data-section-art="geography"]')).not.toHaveAttribute("data-art", /./);
   });
 });
+
+test("section drawings are laid out for their own width, so nothing is cut off on the right", async ({ page }) => {
+  await visitAs(page, {});
+  const fits = await page.locator("[data-section-art]").evaluateAll((svgs) =>
+    svgs.map((svg) => {
+      const box = (svg as SVGSVGElement).viewBox.baseVal;
+      const shown = (box.height * svg.clientWidth) / svg.clientHeight;
+      return { kind: svg.getAttribute("data-section-art"), off: Math.abs(box.width - shown) };
+    }),
+  );
+  expect(fits.length).toBe(4);
+  for (const fit of fits) expect(fit.off, fit.kind!).toBeLessThan(1.5);
+});
