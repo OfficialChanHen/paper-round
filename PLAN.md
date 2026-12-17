@@ -10,6 +10,7 @@ A static directory of daily web games. Every game links out to its official site
 - [x] 4. Final checks: build/lint/typecheck, grep for iframes, external fetches and logos, keyboard and contrast pass, final report
 - [x] 5. Score pasting, the daily front page, sharing and the special edition
 - [x] 6. Test suites in the repo: unit (Vitest) and browser (Playwright)
+- [x] 7. Paper redesign: 3D unfold, the round box instead of the street, present-tense copy, category textures, daily-return features
 
 ## Decisions
 - **Name: Paper Round.** A newsstand / morning-paper-delivery theme: the site brings you the day's puzzles. It contains no game trademark and no "-dle" suffix, and a quick web search found no daily-games site using it.
@@ -29,14 +30,13 @@ A static directory of daily web games. Every game links out to its official site
 - **@types/node bumped to 24** to match the Node 24 runtime and satisfy Vitest 5's peer range.
 - **Hero:** the day's newspaper is the hero. An earlier 3D scene was removed because it didn't match the flat artwork.
 - **OG image legal check:** it shows only Paper Round's own name and art, with no game names, logos or publisher colors, so it doesn't imply affiliation. Big Shoulders and Atkinson Hyperlegible Next are both SIL OFL 1.1, which allows embedding them and redistributing the files with the license, and images made with them aren't bound by it. Static TTFs are committed in `assets/fonts` with their OFL texts, because next/og can't read the variable woff2 files. They're only read at build time, and the site makes no requests to Google.
-- **Extra theme elements:** the halftone sunrise (hero, OG, 404), the folded-paper art, a "Round complete" stamp on the special edition, and the "Off the route" 404 page.
+- **Extra theme elements:** the halftone sunrise (hero, OG, 404, the round box), the folded-paper art, rubber stamps ("Round complete", a promoted route name), and the "Off the route" 404 page.
 - **Credit rule for independent games:** check the game's FAQ, about or contact page for the creator; if none is named, credit the game itself. RNGdle has no FAQ or contact page, and neither its about nor its privacy page names anyone, so it's credited as "RNGdle". It's filed under Logic and numbers (one random-number roll a day, scored on its patterns).
 - **Appearance setting:** the header gear leads to `/settings` (System, Light, Dark). The choice is saved in localStorage and applied as `data-theme` on `<html>` by a tiny inline script in `<head>` before first paint, so there's no flash. Tokens use CSS `light-dark()`, so both themes come from one token list and the attribute only sets `color-scheme`. The boot script sits in `theme-boot.ts`, separate from the React hook, so the server layout can import it.
 - **Tier 4 results (2026-12-14):** lint, typecheck, 19 unit tests and the build all pass. The 29-check browser suite passes locally and in production. axe-core (WCAG 2.2 AA plus best practices) is clean on all 6 pages in light and dark at 390px and 1280px. The keyboard pass shows a logical tab order with visible focus everywhere. All 30 token contrast pairs meet AA. Lighthouse mobile on production scores 100 in every category (LCP 0.9s, TBT 10ms, CLS 0.007), so the font-fallback shift risk is negligible. Greps found no iframes, no fetches and no third-party logos. Removed the deprecated `interest-cohort` from Permissions-Policy, which logged a warning on every page.
 - **Post-launch batch (visual 1-6, features 1, 3, 5, 8):**
   - Played cards get a "read" paper tone and a folded corner, sized to fit inside the card padding so it never covers the Play button.
-  - Section headings open with a drop cap, and each section has its own tile screen (dots, hatch, grid, rings).
-  - The sun over the street rises with progress.
+  - Section headings open with a drop cap.
   - The empty and all-hidden states reuse the paper art.
   - Checkboxes and radios are custom-drawn (`.check`, `.radio`) so they match in dark mode.
   - Phones open on the compact list and wider screens on cards, until the visitor picks a layout in Settings. It isn't a toolbar control, because it's a set-once preference (Hick's law).
@@ -50,7 +50,7 @@ A static directory of daily web games. Every game links out to its official site
   - History lives in its own localStorage key (`paper-round:archive:v1`), because the main key resets at midnight. No backend is needed unless scores should sync between devices.
   - A puzzle number already filed on an earlier day is not filed again.
   - Results are ranked Front page, Page two, Back page or Correction, with per-game thresholds in `src/lib/scales.ts`. The newsreel spin (700ms) runs only for front-page results.
-  - The streak counts days with any game played. One missed day in seven is forgiven, with no nagging or notifications.
+  - The streak counts days with any game played. One missed day in seven is forgiven, with no nagging or notifications. The share text marks delivered days with 📰.
 - **Everything on the front page (2026-12-15):**
   - The My paper page was merged into the home page, and `/my-paper` redirects there. The paper starts folded so the games stay close, and the record book sits below the fold.
   - Newsprint keeps fixed light colors in dark mode. `light-dark()` values are compiled at the root, so `.newspaper` must set every color it uses. axe can't measure contrast over the texture, so check it separately.
@@ -60,3 +60,10 @@ A static directory of daily web games. Every game links out to its official site
 - **Special edition (2026-12-15):** finishing the round (hidden games excluded) prints it, with or without scores. The archive stores the day and game count in `complete`, so it survives into back issues. Only the lead and three stories get headlines; the rest are a compact score list, and the record book shows six rows until expanded. That keeps a 30-game day readable.
 - **Tests (2026-12-15):** unit tests sit beside the code in `src`. Browser tests are in `e2e` and run at phone, small phone, tablet and desktop sizes, phone first. They cover the first visit, layout on every page, the round, scores, links, accessibility in both themes and security headers. They block or never make requests to game sites. `BASE_URL=https://paper-round.vercel.app npm run test:e2e` runs them against production.
 - **Creator links:** the email is written out in full. LinkedIn and GitHub use their official logos from the Bootstrap set in `react-icons` (MIT), in one color and only to link to the creator's profiles. Portfolio uses a drawn globe. LinkedIn's games keep generic icons, so nothing suggests affiliation.
+- **Paper redesign (2026-12-17):**
+  - **The round box** replaced the row of houses, which read as clip art. It works like a newspaper weather box: the streak as a large numeral over the halftone sun (which still rises with today's progress), the route name (Lane, Street, Avenue, Boulevard), and the last seven days as stops on a transit-style line. Unbroken days, rain days included, join into one heavy line. The logic is in `src/lib/round-log.ts`.
+  - **Copy says what is happening now.** Rules and what-ifs were removed ("One missed day a week counts as rain", "N more to reach the Avenue", "New puzzles after midnight", the paste how-to). The box says "Delivered today." or "Not delivered yet today." and names any rain day ("Monday missed, streak kept."). An empty front page says how many games are played. The paste how-to stays in the paste dialog's error message.
+  - **Unfolding** is a 3D concertina: each hidden panel swings down from its crease toward the reader, 70ms apart, with a shadow that lifts as it opens, and folds back up (200ms, ease-in) before it unmounts. On wider screens only the below-the-fold panel moves. A folded paper shows a rounded fold along its bottom edge. `.newspaper` clips sideways overflow, because a panel mid-swing is wider than the page and made phones zoom out. Reduced motion skips all of it.
+  - **Categories** keep the one-ink palette and differ by print texture: halftone dots for Trivia and media (photos), ruled lines for Words, graph-paper grid for Logic and numbers, contour waves for Geography. The texture appears as the section band under each heading, a band across the top of each card, the card's icon tile, and a short swatch on each list row and filter button, so the filters work as the legend.
+  - **Daily return:** the folio counts down to the next edition (local midnight). The day a streak reaches a new route, the route name is stamped "promoted". A web app manifest and PNG icons (`public/icon-192.png`, `public/icon-512.png`, `src/app/apple-icon.png`, rendered from `icon.svg`) let visitors add the site to a home screen. There's no service worker, since install doesn't need offline support. Nothing new is stored.
+
