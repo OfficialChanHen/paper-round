@@ -120,22 +120,18 @@ export function deliveryStreak(days: string[], today: string): { count: number; 
   }
 }
 
-const routes = [
-  { name: "Lane", from: 0 },
-  { name: "Street", from: 7 },
-  { name: "Avenue", from: 30 },
-  { name: "Boulevard", from: 100 },
+const milestones = [
+  { days: 7, name: "One week" },
+  { days: 30, name: "One month" },
+  { days: 100, name: "100 days" },
+  { days: 365, name: "One year" },
 ];
 
-export function routeFor(streak: number): string {
-  return routes.findLast((route) => streak >= route.from)!.name;
-}
-
-/** The route a streak reaches on this very day, so the paper can report the promotion. */
-export function promotion(days: string[], day: string): string | null {
+/** The milestone a streak reaches on this very day, so the paper can stamp it. */
+export function milestone(days: string[], day: string): string | null {
   if (!days.includes(day)) return null;
   const { count } = deliveryStreak(days.filter((d) => d <= day), day);
-  return routes.find((route) => route.from > 0 && route.from === count)?.name ?? null;
+  return milestones.find((m) => m.days === count)?.name ?? null;
 }
 
 const scores = (results: Filed[]) => results.map((r) => r.outcome).filter((o): o is number => o !== "lost");

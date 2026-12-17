@@ -30,11 +30,21 @@ test("the folio counts down to the next edition", async ({ page }) => {
   await expect(paper(page).getByText("12h 0m", { exact: false })).toBeVisible();
 });
 
-test("the paper reports a promotion on the day it happens", async ({ page }) => {
+test("the paper stamps a milestone on the day the streak reaches it", async ({ page }) => {
   await visitAs(page, { played: ["wordle"], days: week(7) });
   await openPaper(page);
-  await expect(paper(page).getByText("promoted today to the Street")).toBeAttached();
-  await expect(paper(page).locator(".stamp", { hasText: "the Street" })).toBeVisible();
+  await expect(paper(page).locator(".stamp", { hasText: "One week" })).toBeVisible();
+  await expect(paper(page).getByText(/Lane|Street|Avenue/)).toHaveCount(0);
+});
+
+test("the streak shows the week as a row of papers", async ({ page }) => {
+  await visitAs(page, { played: ["wordle"], days: ["2026-12-12", "2026-12-13", TODAY] });
+  await openPaper(page);
+  const papers = page.locator(".round-log [data-paper]");
+  await expect(papers).toHaveCount(7);
+  await expect(papers.last()).toHaveAttribute("data-paper", "delivered");
+  await expect(papers.nth(5)).toHaveAttribute("data-paper", "rain");
+  await expect(paper(page).getByText("days in a row")).toBeVisible();
 });
 
 test("unfolding opens the record book and folding puts it away", async ({ page }) => {

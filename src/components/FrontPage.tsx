@@ -108,7 +108,6 @@ export function FrontPage() {
   const stories = archive.results.filter((r) => r.day === day);
   const edition = makeEdition(stories, complete);
   const { lead, rest } = edition;
-  const progress = day !== today ? 1 : round && round.total ? round.played / round.total : 0;
   // True before hydration too, so the first paint already says what the site is.
   const newcomer = archive.results.length === 0 && archive.days.length === 0;
   const issue = archive.days.filter((d) => d <= day).length;
@@ -203,7 +202,7 @@ export function FrontPage() {
               </div>
             )}
             <div style={{ "--i": 0 } as React.CSSProperties} className={`fold-panel phone-only crease-phone ${unfolded ? "" : "max-sm:hidden"} ${filed ? "" : "invisible"}`}>
-              <RoundLog days={archive.days} day={day} today={today} progress={progress} complete={!!complete} />
+              <RoundLog days={archive.days} day={day} today={today} complete={!!complete} />
             </div>
           </div>
 
