@@ -42,7 +42,8 @@ export function GameCard({ game, pattern, played, score, favorite, onTogglePlaye
   }, [played]);
 
   return (
-    <article data-played={played || undefined} className="news-card flex w-full flex-col gap-4 p-5 pt-6">
+    <article data-played={played || undefined} className="news-card flex w-full flex-col gap-4 p-5 pt-8">
+      <div aria-hidden="true" className={`card-band screen tile-${pattern}`} />
       <header className="flex items-start gap-4 border-b border-rule pb-4">
         <div
           ref={tileRef}

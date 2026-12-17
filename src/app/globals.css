@@ -67,7 +67,7 @@ body {
 
 /* A newspaper column: heavy rule, thin rule, square corners. */
 .news-card {
-  background: var(--sheet) linear-gradient(var(--ink), var(--ink)) no-repeat 0 5px / 100% 1px;
+  background: var(--sheet);
   border: 1px solid var(--rule);
   border-top: 4px solid var(--ink);
 }
@@ -102,8 +102,8 @@ body {
   background-size: 6px 6px;
 }
 
-.tile-hatch {
-  background-image: repeating-linear-gradient(45deg, var(--dot) 0 1.5px, transparent 1.5px 6px);
+.tile-lines {
+  background-image: repeating-linear-gradient(var(--dot) 0 1.5px, transparent 1.5px 5px);
 }
 
 .tile-grid {
@@ -113,8 +113,9 @@ body {
   background-size: 6px 6px;
 }
 
-.tile-rings {
-  background-image: repeating-radial-gradient(circle at 0 100%, var(--dot) 0 1.5px, transparent 1.5px 6px);
+.tile-waves {
+  background-image: radial-gradient(circle at 50% 100%, transparent 0 3.3px, var(--dot) 3.5px 4.8px, transparent 5px);
+  background-size: 10px 6px;
 }
 
 .check,
@@ -204,8 +205,7 @@ body {
   .radio,
   .check::before,
   .radio::before,
-  .halftone-sun,
-  .street-sun {
+  .halftone-sun {
     transition: none;
   }
 }
@@ -325,6 +325,8 @@ body {
   --caution: #7d4300;
   --edge: 7px;
   position: relative;
+  /* A panel swinging toward the reader must not widen the page, or phones zoom out. */
+  overflow-x: clip;
   color-scheme: light;
   color: var(--ink);
   background-color: var(--paper);
@@ -391,41 +393,173 @@ body {
   }
 }
 
-@keyframes unfold {
+/* Unfolding: each panel swings down from the crease above it, one after the other, like a folded broadsheet opening. */
+.paper-body {
+  perspective: 2000px;
+}
+
+.fold-panel {
+  --i: 0;
+  position: relative;
+  transform-origin: 50% 0;
+}
+
+.news-columns.fold-panel {
+  --i: 1;
+}
+
+.below-the-fold {
+  --i: 2;
+}
+
+/* The shadow inside the fold, which lifts as the panel opens to the light. */
+.fold-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(rgb(19 32 58 / 0.35), rgb(19 32 58 / 0.1));
+  pointer-events: none;
+}
+
+@keyframes fold-down {
   from {
-    opacity: 0;
-    transform: scaleY(0.3);
+    transform: rotateX(70deg);
+  }
+  70% {
+    transform: rotateX(-6deg);
+  }
+  to {
+    transform: none;
   }
 }
 
-/* The crease shows where the paper was folded. */
+@keyframes fold-up {
+  to {
+    transform: rotateX(70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-shade {
+  from {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-fold="open"] .fold-panel {
+    animation: fold-down 300ms cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 70ms) both;
+  }
+
+  [data-fold="open"] .fold-panel::after {
+    animation: fold-shade 300ms ease-out calc(var(--i) * 70ms) both;
+  }
+
+  [data-fold="closing"] .fold-panel {
+    animation: fold-up 200ms ease-in both;
+  }
+}
+
+/* A crease shows where the paper was folded. */
+.below-the-fold,
+.crease-phone {
+  background: linear-gradient(rgb(19 32 58 / 0.16), rgb(255 255 255 / 0.5) 3px, rgb(19 32 58 / 0.05) 12px, transparent 44px);
+}
+
 .below-the-fold {
   margin: 1.5rem -2.5rem 0;
   padding: 1rem 2.5rem 0;
-  background: linear-gradient(rgb(19 32 58 / 0.16), rgb(255 255 255 / 0.5) 3px, rgb(19 32 58 / 0.05) 12px, transparent 44px);
-  transform-origin: top;
-  animation: unfold 260ms ease-out;
 }
 
 @media (max-width: 39.99rem) {
-  .below-the-fold {
+  .below-the-fold,
+  .crease-phone {
     margin-inline: -1.25rem;
     padding-inline: 1.25rem;
   }
+
+  .crease-phone {
+    padding-top: 1rem;
+  }
 }
 
-.street-sun {
-  transition: transform 600ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 40rem) {
   .below-the-fold {
-    animation: none;
+    --i: 0;
   }
 
-  .street-sun {
-    transition: none;
+  .crease-phone {
+    background: none;
   }
+
+  /* On wider screens these panels are never folded away, so they stay still. */
+  .phone-only,
+  .phone-only::after {
+    animation: none !important;
+  }
+}
+
+/* While folded, the bottom edge is the fold itself: it rounds away from the light. */
+.newspaper[data-folded]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.25rem;
+  background: linear-gradient(transparent, rgb(19 32 58 / 0.07) 50%, rgb(255 255 255 / 0.5) calc(100% - 5px), rgb(19 32 58 / 0.28));
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .newspaper[data-folded="phone"]::after {
+    content: none;
+  }
+}
+
+/* A rubber stamp, inked once and a little crooked. */
+.stamp {
+  rotate: -5deg;
+  border: 3px solid var(--cobalt);
+  background: var(--paper);
+  padding: 0 0.5rem;
+  font-family: var(--font-big-shoulders), sans-serif;
+  font-size: 1.125rem;
+  font-weight: 900;
+  line-height: 1.5;
+  color: var(--cobalt);
+  white-space: nowrap;
+}
+
+/* Each category prints in its own texture, all in the one ink. */
+.screen {
+  --dot: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+/* A short cut of the section band, used as the legend on filters and rows. */
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 0.75rem;
+  border-top: 2px solid currentColor;
+}
+
+.section-band {
+  height: 0.75rem;
+  border-top: 4px solid currentColor;
+}
+
+@media (min-width: 40rem) {
+  .section-band {
+    height: 1.25rem;
+  }
+}
+
+/* A card carries its section's screen as a band under the heavy rule. */
+.card-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1rem;
 }
 
 /* Wait for the saved paper instead of flashing the newcomer headline. */
@@ -459,4 +593,8 @@ html[data-returning] .paper-body[data-loading] {
 
 .newspaper[data-special] > * {
   position: relative;
+}
+
+.section-band:not(.screen) {
+  height: 0;
 }

@@ -127,10 +127,15 @@ const routes = [
   { name: "Boulevard", from: 100 },
 ];
 
-export function routeFor(streak: number): { name: string; next: { name: string; days: number } | null } {
-  const index = routes.findLastIndex((route) => streak >= route.from);
-  const next = routes[index + 1];
-  return { name: routes[index].name, next: next ? { name: next.name, days: next.from - streak } : null };
+export function routeFor(streak: number): string {
+  return routes.findLast((route) => streak >= route.from)!.name;
+}
+
+/** The route a streak reaches on this very day, so the paper can report the promotion. */
+export function promotion(days: string[], day: string): string | null {
+  if (!days.includes(day)) return null;
+  const { count } = deliveryStreak(days.filter((d) => d <= day), day);
+  return routes.find((route) => route.from > 0 && route.from === count)?.name ?? null;
 }
 
 const scores = (results: Filed[]) => results.map((r) => r.outcome).filter((o): o is number => o !== "lost");

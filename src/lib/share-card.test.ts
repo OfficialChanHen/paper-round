@@ -22,7 +22,7 @@ describe("shareCard", () => {
         "📰 Wordle 3/6",
         "❌ Framed X/6",
         "",
-        "▫️▫️▫️🏠🏠🌧️🏠 3-day streak",
+        "▫️▫️▫️📰📰🌧️📰 3-day streak",
         "https://paper-round.vercel.app",
       ].join("\n"),
     );
@@ -37,7 +37,7 @@ describe("shareCard", () => {
       "📰 Wordle 3/6",
     ]);
     expect(shareCard({ ...base, stories: [] })).toBe(
-      "Paper Round, December 15\nFull round delivered: all 30 games played\n\n▫️▫️▫️▫️▫️▫️🏠\nhttps://x.test",
+      "Paper Round, December 15\nFull round delivered: all 30 games played\n\n▫️▫️▫️▫️▫️▫️📰\nhttps://x.test",
     );
   });
 

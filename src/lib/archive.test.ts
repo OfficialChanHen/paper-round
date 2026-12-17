@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  deliveryStreak, emptyArchive, fileResults, hasNews, isRecord, parseArchive, recordBook, routeFor, setComplete, setDelivered, shiftDay,
+  deliveryStreak, emptyArchive, fileResults, hasNews, isRecord, parseArchive, promotion, recordBook, routeFor, setComplete, setDelivered, shiftDay,
   type Archive, type Filed,
 } from "./archive";
 
@@ -92,10 +92,32 @@ describe("deliveryStreak", () => {
 });
 
 describe("routeFor", () => {
-  it("names the route and the distance to the next one", () => {
-    expect(routeFor(0)).toEqual({ name: "Lane", next: { name: "Street", days: 7 } });
-    expect(routeFor(7)).toEqual({ name: "Street", next: { name: "Avenue", days: 23 } });
-    expect(routeFor(100)).toEqual({ name: "Boulevard", next: null });
+  it("names the route a streak has reached", () => {
+    expect(routeFor(0)).toBe("Lane");
+    expect(routeFor(6)).toBe("Lane");
+    expect(routeFor(7)).toBe("Street");
+    expect(routeFor(100)).toBe("Boulevard");
+  });
+});
+
+describe("promotion", () => {
+  const run = (from: string, length: number) => Array.from({ length }, (_, i) => shiftDay(from, i));
+
+  it("names the new route on the day the streak reaches it", () => {
+    expect(promotion(run("2026-12-09", 7), "2026-12-15")).toBe("Street");
+  });
+
+  it("is quiet the day before and the day after", () => {
+    expect(promotion(run("2026-12-09", 6), "2026-12-14")).toBeNull();
+    expect(promotion(run("2026-12-09", 8), "2026-12-16")).toBeNull();
+  });
+
+  it("is quiet until that day is delivered", () => {
+    expect(promotion(run("2026-12-08", 7), "2026-12-15")).toBeNull();
+  });
+
+  it("never promotes to the first route", () => {
+    expect(promotion(["2026-12-15"], "2026-12-15")).toBeNull();
   });
 });
 

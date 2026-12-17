@@ -19,7 +19,7 @@ export function shareCard({ stories, day, days, url, complete }: Card): string {
   const upTo = days.filter((d) => d <= day);
   const { count, rainDays } = deliveryStreak(upTo, day);
   const street = Array.from({ length: 7 }, (_, i) => shiftDay(day, i - 6))
-    .map((d) => (upTo.includes(d) ? "🏠" : rainDays.includes(d) ? "🌧️" : "▫️"))
+    .map((d) => (upTo.includes(d) ? "📰" : rainDays.includes(d) ? "🌧️" : "▫️"))
     .join("");
   return [
     `Paper Round, ${date}`,

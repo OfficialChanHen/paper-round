@@ -3,7 +3,7 @@
 import { accessLabel, type GameItemProps } from "@/components/GameCard";
 import { hostOf } from "@/data/games";
 
-export function GameRow({ game, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
+export function GameRow({ game, pattern, played, score, favorite, onTogglePlayed, onToggleFavorite, onPlay }: GameItemProps) {
   const access = accessLabel(game);
 
   return (
@@ -17,13 +17,16 @@ export function GameRow({ game, played, score, favorite, onTogglePlayed, onToggl
       </label>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-2xl font-black leading-none break-words">{game.name}</h3>
-        <p className="text-sm text-ink-soft">
-          {score ? <strong className="text-cobalt">{score}</strong> : `${game.playMinutes} min play`}
-          {!score && access && (
-            <>
-              , <span className="font-bold text-caution">{access}</span>
-            </>
-          )}
+        <p className="flex items-start gap-2 text-sm text-ink-soft">
+          <span aria-hidden="true" className={`swatch screen tile-${pattern} mt-1`} />
+          <span>
+            {score ? <strong className="text-cobalt">{score}</strong> : `${game.playMinutes} min play`}
+            {!score && access && (
+              <>
+                , <span className="font-bold text-caution">{access}</span>
+              </>
+            )}
+          </span>
         </p>
       </div>
       <button

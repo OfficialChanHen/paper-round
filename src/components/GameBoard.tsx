@@ -25,6 +25,7 @@ const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items
 interface Section {
   id: string;
   title: string;
+  pattern?: Pattern;
   games: Game[];
 }
 
@@ -78,6 +79,7 @@ export function GameBoard() {
     ...categories.map((c) => ({
       id: c.id,
       title: c.label,
+      pattern: c.pattern,
       games: visible.filter((g) => g.category === c.id && !favorites.has(g.slug)),
     })),
   ].filter((section) => section.games.length > 0);
@@ -186,7 +188,7 @@ export function GameBoard() {
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
           <p className="text-sm text-ink-soft sm:text-lg" aria-live="polite">
             {allDone
-              ? `All ${total} played today. New puzzles after midnight.`
+              ? `All ${total} played today.`
               : `${playedCount} of ${total} played today`}
           </p>
           <div
@@ -251,14 +253,15 @@ export function GameBoard() {
           </button>
         </div>
         <div role="group" aria-label="Filter by category" className="category-strip flex gap-2 sm:flex-wrap">
-          {[{ id: "all", label: "All" }, ...categories].map((option) => (
+          {[{ id: "all", label: "All", pattern: null }, ...categories].map((option) => (
             <button
               key={option.id}
               type="button"
               aria-pressed={filters.cat === option.id}
               onClick={() => setUrlFilters({ ...filters, cat: option.id })}
-              className="min-h-11 shrink-0 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 border-control px-4 font-bold text-ink-soft transition-transform duration-100 hover:border-ink hover:text-ink active:scale-[0.96] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
+              {option.pattern && <span aria-hidden="true" className={`swatch screen tile-${option.pattern}`} />}
               {option.label}
             </button>
           ))}
@@ -321,13 +324,14 @@ export function GameBoard() {
         <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 sm:mt-12">
           <h2
             id={`sec-${section.id}`}
-            className="mb-2 flex items-baseline sm:mb-5 gap-3 border-b-4 border-ink pb-2 font-display text-3xl font-black sm:text-4xl"
+            className="flex items-baseline gap-3 pb-2 font-display text-3xl font-black sm:text-4xl"
           >
             <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
           </h2>
+          <div aria-hidden="true" className={`section-band mb-2 sm:mb-5${section.pattern ? ` screen tile-${section.pattern}` : ""}`} />
           <ul className={view === "list" ? "flex flex-col" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
             {section.games.map((game) => {
               const props = {

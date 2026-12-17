@@ -11,7 +11,10 @@ export const TODAY = "2026-12-15";
 const scoreFor = (slug: string, i: number) => ({ slug, day: TODAY, puzzle: String(i), outcome: i % 7 === 0 ? "lost" : 1 + (i % 4) });
 
 /** Saves a visitor's data before the first load. Reloads keep whatever the page saved since. */
-export async function visitAs(page: Page, { played = [], scored = [], path = "/" }: { played?: string[]; scored?: string[]; path?: string }) {
+export async function visitAs(
+  page: Page,
+  { played = [], scored = [], days, path = "/" }: { played?: string[]; scored?: string[]; days?: string[]; path?: string },
+) {
   await page.clock.install({ time: NOON });
   await page.addInitScript(
     ([state, archive]) => {
@@ -21,7 +24,7 @@ export async function visitAs(page: Page, { played = [], scored = [], path = "/"
     },
     [
       JSON.stringify({ playedOn: TODAY, played, favorites: [], hidden: [] }),
-      JSON.stringify({ results: scored.map(scoreFor), days: played.length ? [TODAY] : [], complete: {} }),
+      JSON.stringify({ results: scored.map(scoreFor), days: days ?? (played.length ? [TODAY] : []), complete: {} }),
     ],
   );
   await page.goto(path);

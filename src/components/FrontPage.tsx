@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePasteDesk } from "@/components/PasteDesk";
 import { SharePaper } from "@/components/SharePaper";
 import { StoryTag } from "@/components/StoryTag";
-import { StreetPicture } from "@/components/StreetPicture";
+import { RoundLog } from "@/components/RoundLog";
 import { games } from "@/data/games";
 import { site } from "@/data/site";
 import { deliveryStreak, emptyArchive, recordBook, type Filed } from "@/lib/archive";
 import { makeEdition } from "@/lib/edition";
 import { roundProgress } from "@/lib/daily-state";
 import { formatValue, headline, nameOf, report, scoreLabel, shortScore, unitOf } from "@/lib/headlines";
+import { prefersReducedMotion } from "@/lib/motion";
+import { nextEdition } from "@/lib/round-log";
 import { shareCard } from "@/lib/share-card";
 import { useArchive, useDailyState } from "@/lib/store";
 
@@ -23,6 +25,23 @@ const longDate = (day: string) =>
 
 const shortDate = (day: string) =>
   new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+
+/** Matches the fold-up animation in globals.css. */
+const FOLD_MS = 200;
+
+function subscribeMinute(onChange: () => void) {
+  const timer = setInterval(onChange, 15_000);
+  return () => clearInterval(timer);
+}
+const currentMinute = () => Math.floor(Date.now() / 60_000);
+
+/** Time left until midnight, refreshed each minute. Null while the page is prerendered. */
+function useNextEdition(): string | null {
+  const minute = useSyncExternalStore(subscribeMinute, currentMinute, () => null);
+  return minute === null ? null : nextEdition(new Date(minute * 60_000));
+}
+
+type Fold = "closed" | "open" | "closing";
 
 const strip = "min-h-12 rounded-full border-2 border-ink px-3 text-sm font-bold sm:px-5 sm:text-base hover:bg-ink hover:text-paper";
 const turn = "grid size-11 place-items-center rounded-full hover:bg-ink hover:text-paper disabled:invisible";
@@ -73,7 +92,9 @@ export function FrontPage() {
   const saved = useDailyState();
   const desk = usePasteDesk();
   const [chosen, setChosen] = useState<string | null>(null);
-  const [unfolded, setUnfolded] = useState(false);
+  const [fold, setFold] = useState<Fold>("closed");
+  const unfolded = fold !== "closed";
+  const countdown = useNextEdition();
   const [allRecords, setAllRecords] = useState(false);
 
   const archive = filed?.archive ?? emptyArchive;
@@ -92,19 +113,30 @@ export function FrontPage() {
   const newcomer = archive.results.length === 0 && archive.days.length === 0;
   const issue = archive.days.filter((d) => d <= day).length;
 
+  function toggleFold() {
+    if (fold === "closed") return setFold("open");
+    if (fold === "closing") return;
+    if (prefersReducedMotion()) return setFold("closed");
+    setFold("closing");
+    setTimeout(() => setFold("closed"), FOLD_MS);
+  }
+
   return (
     <div id="front-page" className="paper-stack mt-4 sm:mt-10">
-      <div data-special={complete ? "" : undefined} className="newspaper px-5 pt-4 pb-5 sm:px-10 sm:pt-8 sm:pb-9">
+      <div
+        data-special={complete ? "" : undefined}
+        data-folded={newcomer || unfolded ? undefined : records.length ? "" : "phone"}
+        className="newspaper px-5 pt-4 pb-5 sm:px-10 sm:pt-8 sm:pb-9">
         <h1 className="text-center font-display pb-[0.08em] text-[clamp(2.5rem,12.4vw,7.5rem)] font-black leading-[0.95] whitespace-nowrap">
           The Daily Round
         </h1>
-        <div data-loading={filed ? undefined : ""} className="paper-body">
+        <div data-loading={filed ? undefined : ""} data-fold={fold} className="paper-body">
           <div
             className={`mt-2 flex min-h-11 items-center justify-between gap-3 border-y-[3px] border-double border-ink sm:mt-3 sm:min-h-12 ${
               newcomer ? "max-sm:hidden" : ""
             } ${filed ? "" : "invisible"}`}
           >
-            <p className="text-sm whitespace-nowrap sm:text-base">{issue > 0 ? `No. ${issue}` : "First edition"}</p>
+            <p className="flex-1 text-sm whitespace-nowrap sm:text-base max-[359px]:hidden">{issue > 0 ? `No. ${issue}` : "First edition"}</p>
             <div className="flex items-center">
               {editions.length > 1 && (
                 <button type="button" aria-label="Older paper" onClick={() => setChosen(editions[index - 1])} disabled={index === 0} className={turn}>
@@ -121,6 +153,15 @@ export function FrontPage() {
                 </button>
               )}
             </div>
+            <p className="flex-1 text-right text-sm whitespace-nowrap sm:text-base">
+              {day === today && countdown && (
+                <>
+                  <span className="max-sm:sr-only">Next edition in </span>
+                  <span className="sm:hidden" aria-hidden="true">Next </span>
+                  {countdown}
+                </>
+              )}
+            </p>
           </div>
 
           <div className="grid gap-x-8 gap-y-6 pt-3 sm:pt-5 lg:grid-cols-[1.45fr_1fr]">
@@ -145,7 +186,6 @@ export function FrontPage() {
                 </h2>
                 <p className="mt-2 sm:mt-4 sm:text-lg">
                   {edition.summary}
-                  {rest.length === 0 && day === today && " Paste your results to print the scores."}
                 </p>
               </div>
             ) : (
@@ -155,13 +195,15 @@ export function FrontPage() {
                 </h2>
                 <p className="mt-2 max-w-[45ch] sm:mt-4 sm:text-lg">
                   {newcomer
-                    ? "Wordle, Connections and more. Pick one to play on its official site."
-                    : "Copy a game\u2019s result with its Share button, then paste it here to print today\u2019s first story."}
+                    ? "Wordle, Connections and more, each on its official site."
+                    : round?.played
+                      ? `${round.played} of ${round.total} played, no scores pasted yet.`
+                      : "No games played yet today."}
                 </p>
               </div>
             )}
-            <div className={`${unfolded ? "" : "max-sm:hidden"} ${filed ? "" : "invisible"}`}>
-              <StreetPicture days={archive.days} day={day} today={today} progress={progress} complete={!!complete} />
+            <div style={{ "--i": 0 } as React.CSSProperties} className={`fold-panel phone-only crease-phone ${unfolded ? "" : "max-sm:hidden"} ${filed ? "" : "invisible"}`}>
+              <RoundLog days={archive.days} day={day} today={today} progress={progress} complete={!!complete} />
             </div>
           </div>
 
@@ -169,12 +211,12 @@ export function FrontPage() {
             <Stories
               stories={rest.slice(0, BRIEFS)}
               results={archive.results}
-              className={`mt-6 border-t-2 border-ink ${unfolded ? "" : "max-sm:hidden"}`}
+              className={`fold-panel phone-only mt-6 border-t-2 border-ink ${unfolded ? "" : "max-sm:hidden"}`}
             />
           )}
 
           {unfolded && records.length > 0 && (
-            <div id="below-the-fold" className="below-the-fold">
+            <div id="below-the-fold" className="fold-panel below-the-fold">
               {rest.length > BRIEFS && <Scores stories={rest.slice(BRIEFS)} />}
               <section aria-labelledby="records" className="mt-6">
                 <h2 id="records" className="font-display text-3xl font-black sm:text-4xl">
@@ -228,8 +270,8 @@ export function FrontPage() {
               Paste a score
             </button>
             {!newcomer && (
-              <button type="button" aria-expanded={unfolded} aria-controls={unfolded ? "below-the-fold" : undefined} onClick={() => setUnfolded(!unfolded)} className={`${strip} ${records.length === 0 ? "sm:hidden" : ""}`}>
-                {unfolded ? "Fold" : "Unfold"}
+              <button type="button" aria-expanded={fold === "open"} aria-controls={unfolded ? "below-the-fold" : undefined} onClick={toggleFold} className={`${strip} ${records.length === 0 ? "sm:hidden" : ""}`}>
+                {fold === "open" ? "Fold" : "Unfold"}
                 <span className="max-sm:sr-only"> the paper</span>
               </button>
             )}
