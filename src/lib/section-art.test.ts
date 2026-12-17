@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_HEIGHT, ART_WIDTH, filmArt, hangingArt, routeArt, routeProgress, typeArt, wireAt } from "./section-art";
+import { ART_HEIGHT, ART_WIDTH, filmArt, floatArt, routeArt, routeProgress, wordArt } from "./section-art";
 
 const inside = (x: number, y: number) => x >= 0 && x <= ART_WIDTH && y >= 0 && y <= ART_HEIGHT;
 
@@ -31,35 +31,39 @@ describe("routeProgress", () => {
   });
 });
 
-describe("hangingArt", () => {
-  const items = hangingArt();
+describe("floatArt", () => {
+  const items = floatArt();
 
-  it("hangs digits and signs on strings of different lengths", () => {
-    expect(new Set(items.map((i) => i.length)).size).toBeGreaterThan(4);
+  it("scatters digits and signs at different angles", () => {
     expect(items.some((i) => /\d/.test(i.glyph))).toBe(true);
     expect(items.some((i) => /[+−×=÷]/.test(i.glyph))).toBe(true);
+    expect(new Set(items.map((i) => i.rotate)).size).toBeGreaterThan(5);
+    expect(items.every((i) => Math.abs(i.rotate) <= 20)).toBe(true);
   });
 
-  it("ties every string to the wire and keeps every glyph inside the bar", () => {
+  it("keeps every glyph inside the bar and across its width", () => {
     for (const item of items) {
-      expect(item.top).toBeCloseTo(wireAt(item.x), 1);
-      expect(item.top + item.length + 16).toBeLessThanOrEqual(ART_HEIGHT);
+      expect(item.y - item.size * 0.75).toBeGreaterThanOrEqual(0);
+      expect(item.y).toBeLessThanOrEqual(ART_HEIGHT);
     }
     expect(items.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
   });
-
-  it("lets the wire sag between its hooks", () => {
-    expect(wireAt(0)).toBe(1);
-    expect(wireAt(100)).toBeGreaterThan(wireAt(20));
-  });
 });
 
-describe("typeArt", () => {
-  it("sets the alphabet in capitals, in order, with nothing between the letters", () => {
-    const { text } = typeArt();
-    expect(text.startsWith("ABCDEFGHIJKLMNOPQRSTUVWXYZABC")).toBe(true);
-    expect(text).toMatch(/^[A-Z]+$/);
-    expect(text.length).toBeGreaterThan(70);
+describe("wordArt", () => {
+  const icons = wordArt();
+
+  it("lines up every word-puzzle picture, never the same one twice in a row", () => {
+    expect(new Set(icons.map((i) => i.icon))).toEqual(
+      new Set(["crossword", "book", "pencil", "bubble", "quotes", "hive", "tiles", "magnifier"]),
+    );
+    for (let i = 1; i < icons.length; i++) expect(icons[i].icon).not.toBe(icons[i - 1].icon);
+  });
+
+  it("spaces them evenly across the bar", () => {
+    const gaps = new Set(icons.slice(1).map((icon, i) => icon.x - icons[i].x));
+    expect(gaps.size).toBe(1);
+    expect(icons.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
   });
 });
 

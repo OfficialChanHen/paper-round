@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { visitAs } from "./helpers";
 
-test("rows further down rise into place as they scroll into view", async ({ page }) => {
+test("each group on the page fades in as a whole when it scrolls into view", async ({ page }) => {
   await visitAs(page, {});
-  const last = page.locator("[data-enter]").last();
+  await expect(page.locator("[data-enter][data-reveal]")).toHaveCount(0);
+  const last = page.locator("section[data-reveal-group]").last();
   await expect(last).toHaveAttribute("data-reveal", "hidden");
-  await last.scrollIntoViewIfNeeded();
-  await expect(last).not.toHaveAttribute("data-reveal", "hidden");
-  await expect(last).not.toHaveAttribute("data-reveal", /./);
+  const footer = page.locator("footer");
+  await expect(footer).toHaveAttribute("data-reveal", "hidden");
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).not.toHaveAttribute("data-reveal", /./);
 });
 
 test("the geography route reaches its stops one after another", async ({ page }) => {

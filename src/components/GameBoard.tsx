@@ -90,7 +90,7 @@ export function GameBoard() {
   const allDone = progress?.done ?? false;
   const promptGame = games.find((g) => g.slug === promptSlug && !played.has(g.slug));
 
-  useScrollReveal("[data-enter], [data-reveal-head]");
+  useScrollReveal("[data-reveal-group], footer");
 
   // GSAP is still loaded early for Flip and the played stamp.
   useEffect(() => {
@@ -180,7 +180,7 @@ export function GameBoard() {
 
   return (
     <div data-board={entered ? "ready" : "pending"}>
-      <div className={`flex flex-col gap-6 pt-4 pb-3 sm:pt-10 sm:pb-10 sm:flex-row sm:items-end sm:justify-between ${playedCount === 0 ? "max-sm:hidden" : ""}`}>
+      <div data-reveal-group className={`flex flex-col gap-6 pt-4 pb-3 sm:pt-10 sm:pb-10 sm:flex-row sm:items-end sm:justify-between ${playedCount === 0 ? "max-sm:hidden" : ""}`}>
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
           <p className="text-sm text-ink-soft sm:text-lg" aria-live="polite">
             {allDone
@@ -213,7 +213,7 @@ export function GameBoard() {
         </button>
       </div>
 
-      <div className={`flex flex-col gap-3 sm:mt-0 sm:gap-4 sm:border-y sm:border-rule sm:py-5 lg:flex-row lg:items-center ${playedCount === 0 ? "mt-5" : ""}`}>
+      <div data-reveal-group className={`flex flex-col gap-3 sm:mt-0 sm:gap-4 sm:border-y sm:border-rule sm:py-5 lg:flex-row lg:items-center ${playedCount === 0 ? "mt-5" : ""}`}>
         <div className="flex gap-2 lg:w-80">
           <div role="search" className="relative min-w-0 flex-1">
             <label htmlFor="game-search" className="sr-only">
@@ -316,10 +316,9 @@ export function GameBoard() {
       )}
 
       {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-3 sm:mt-6">
+        <section key={section.id} data-reveal-group aria-labelledby={`sec-${section.id}`} className="mt-3 sm:mt-6">
           <h2
             id={`sec-${section.id}`}
-            data-reveal-head
             className="relative isolate flex items-baseline gap-3 pt-5 pb-2 font-display text-3xl font-black sm:pt-12 sm:text-4xl"
           >
             {section.kind && (

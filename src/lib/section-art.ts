@@ -41,50 +41,56 @@ export function routeProgress(stops: RouteStop[]): number[] {
   return legs.map((leg) => Math.round(((walked += leg) / total) * 1000) / 1000);
 }
 
-/** The wire the numbers hang from: hooked every span, sagging in between. */
-export const WIRE_SPAN = 200;
-const WIRE_TOP = 1;
-const WIRE_SAG = 6;
-
-export function wireAt(x: number): number {
-  const t = (x % WIRE_SPAN) / WIRE_SPAN;
-  return round(WIRE_TOP + WIRE_SAG * 4 * t * (1 - t));
-}
-
-/** A quadratic curve per span traces the same sag as wireAt. */
-export function wirePath(): string {
-  let d = `M0 ${WIRE_TOP}`;
-  for (let x = 0; x < ART_WIDTH; x += WIRE_SPAN) d += ` Q${x + WIRE_SPAN / 2} ${WIRE_TOP + WIRE_SAG * 2} ${x + WIRE_SPAN} ${WIRE_TOP}`;
-  return d;
-}
-
-export interface Hanging {
+export interface Floating {
   x: number;
-  /** Where the string meets the wire. */
-  top: number;
-  /** Length of the string the glyph hangs from. */
-  length: number;
+  /** Baseline of the glyph. */
+  y: number;
+  rotate: number;
+  size: number;
   glyph: string;
 }
 
 const glyphs = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+", "−", "×", "=", "÷", "%"] as const;
 
-/** Logic and numbers: digits and signs hanging from a wire like bunting. */
-export function hangingArt(): Hanging[] {
+/** Logic and numbers: digits and signs scattered loose at slight angles. */
+export function floatArt(): Floating[] {
   const rand = seeded(23);
-  const items: Hanging[] = [];
-  for (let x = 14; x < ART_WIDTH - 10; x += 30 + rand() * 18) {
-    const at = round(x);
-    items.push({ x: at, top: wireAt(at), length: Math.round(3 + rand() * 13), glyph: pick(rand, glyphs) });
+  const items: Floating[] = [];
+  for (let x = 14; x < ART_WIDTH - 10; x += 34 + rand() * 20) {
+    const size = pick(rand, [14, 17, 20]);
+    const top = size * 0.75;
+    items.push({
+      x: round(x),
+      y: round(top + 2 + rand() * (ART_HEIGHT - top - 6)),
+      rotate: Math.round(-18 + rand() * 36),
+      size,
+      glyph: pick(rand, glyphs),
+    });
   }
   return items;
 }
 
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export type WordIcon = "crossword" | "book" | "pencil" | "bubble" | "quotes" | "hive" | "tiles" | "magnifier";
 
-/** Words: the alphabet in capitals, set solid as one line of type, long enough to cross the bar. */
-export function typeArt(): { text: string; size: number } {
-  return { text: ALPHABET.repeat(3), size: 30 };
+const wordIcons: WordIcon[] = ["crossword", "book", "pencil", "bubble", "quotes", "hive", "tiles", "magnifier"];
+
+export const WORD_STEP = 60;
+
+/** Words: a tidy row of word-puzzle pictures, like a printer's ornament line. */
+export function wordArt(): { x: number; icon: WordIcon }[] {
+  const rand = seeded(41);
+  const order: WordIcon[] = [];
+  while (order.length * WORD_STEP < ART_WIDTH) {
+    const pass = [...wordIcons];
+    // Fisher-Yates, so the order is the same wherever it runs (sort with a random comparator isn't).
+    for (let i = pass.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [pass[i], pass[j]] = [pass[j], pass[i]];
+    }
+    if (pass[0] === order.at(-1)) pass.push(pass.shift()!);
+    order.push(...pass);
+  }
+  return order.slice(0, Math.ceil((ART_WIDTH - 24) / WORD_STEP)).map((icon, i) => ({ x: 24 + i * WORD_STEP, icon }));
 }
 
 export type FilmIcon = "note" | "camera" | "ball" | "question";

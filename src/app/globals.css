@@ -518,7 +518,7 @@ body {
 }
 
 .art-stop,
-.art-swing {
+.art-pop {
   transform-box: view-box;
 }
 
@@ -534,25 +534,10 @@ body {
   }
 }
 
-@keyframes art-swing {
-  0% {
-    transform: rotate(20deg);
-  }
-  40% {
-    transform: rotate(-9deg);
-  }
-  70% {
-    transform: rotate(4deg);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-/* The alphabet types itself out, one letter at a time. */
-@keyframes art-type {
+@keyframes art-drift {
   from {
-    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 
@@ -572,12 +557,12 @@ body {
     animation: art-pop 220ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--at) * var(--draw, 800ms)) both;
   }
 
-  [data-art] .art-swing {
-    animation: art-swing 520ms ease-out var(--delay) both;
+  [data-art] .art-drift {
+    animation: art-drift 360ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay) both;
   }
 
-  [data-art] .art-type {
-    animation: art-type 600ms steps(26, end) both;
+  [data-art] .art-pop {
+    animation: art-pop 240ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--delay) both;
   }
 
   [data-art] .art-advance {

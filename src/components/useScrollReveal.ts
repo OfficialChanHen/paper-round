@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /**
- * Fades each matching element up into place the first time it scrolls into view.
+ * Fades each matching group up into place the first time it scrolls into view.
  * Elements are hidden only by this script, so the page reads fine without it.
  */
 export function useScrollReveal(selector: string) {
@@ -15,7 +15,7 @@ export function useScrollReveal(selector: string) {
           if (!entry.isIntersecting) continue;
           const el = entry.target as HTMLElement;
           observer.unobserve(el);
-          el.style.setProperty("--reveal-delay", `${Math.min(order++, 6) * 40}ms`);
+          el.style.setProperty("--reveal-delay", `${Math.min(order++, 4) * 70}ms`);
           el.dataset.reveal = "in";
           // Hand the element back to Flip and hover styles once it has arrived.
           el.addEventListener(
