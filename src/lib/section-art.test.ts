@@ -51,8 +51,9 @@ describe("typeArt", () => {
     expect(sorts.at(-1)!.x).toBeGreaterThan(ART_WIDTH - 80);
   });
 
-  it("avoids letters that drop below the baseline", () => {
-    expect(sorts.map((s) => s.char).join("")).not.toMatch(/[gjpqy]/);
+  it("runs through the alphabet in order, capital then small letter", () => {
+    expect(sorts.slice(0, 6).map((s) => s.char).join("")).toBe("AaBbCc");
+    expect(sorts.map((s) => s.char).join("")).toContain("XxYyZz");
   });
 });
 

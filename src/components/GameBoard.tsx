@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useView } from "@/lib/view";
 import { GameCard } from "@/components/GameCard";
 import { GameRow } from "@/components/GameRow";
+import { InstallOffer } from "@/components/InstallOffer";
 import { PaperArt } from "@/components/PaperArt";
 import { PlayPrompt } from "@/components/PlayPrompt";
 import { usePasteDesk } from "@/components/PasteDesk";
@@ -321,22 +322,20 @@ export function GameBoard() {
       )}
 
       {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 max-[359px]:mt-4 sm:mt-12">
+        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 sm:mt-12">
           <h2
             id={`sec-${section.id}`}
             className="relative isolate flex items-baseline gap-3 pb-2 font-display text-3xl font-black sm:text-4xl"
           >
             {section.kind && (
-              <SectionArt kind={section.kind} className="section-backdrop absolute inset-x-0 bottom-0 -z-10 h-16 sm:h-24" />
+              <SectionArt kind={section.kind} animate className="section-backdrop absolute inset-x-0 bottom-0 -z-10 h-16 sm:h-24" />
             )}
             <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
           </h2>
-          <div className="section-band mb-2 sm:mb-5">
-            {section.kind && <SectionArt kind={section.kind} animate className="h-9 max-[359px]:h-6 sm:h-10" />}
-          </div>
+          <div className="section-band mb-2 sm:mb-5" />
           <ul className={view === "list" ? "flex flex-col" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
             {section.games.map((game) => {
               const props = {
@@ -386,6 +385,11 @@ export function GameBoard() {
           </div>
         </div>
       )}
+      <InstallOffer
+        played={saved?.played.length ?? 0}
+        days={filed?.archive.days ?? []}
+        today={saved && filed ? filed.today : null}
+      />
       {desk.dialog}
     </div>
   );

@@ -59,25 +59,28 @@ export interface Sort {
   char: string;
 }
 
-const capitals = "ABDEFHKMNRT";
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-/** Words: a type specimen, capital and small letter in pairs of different sizes and weights, all on one baseline. */
+/** Words: the alphabet as a type specimen, capital and small letter in pairs of different sizes and weights. */
 export function typeArt(): Sort[] {
   const rand = seeded(37);
   const sorts: Sort[] = [];
-  for (let x = 4; x < ART_WIDTH - 10; ) {
+  for (let x = 4, i = 0; x < ART_WIDTH - 10; i++) {
     const size = pick(rand, [16, 20, 26, 32]);
     const heavy = rand() > 0.45;
     const width = size * (heavy ? 0.6 : 0.62);
-    const pair = rand() < 0.15 ? ["&"] : (([c]) => [c, c.toLowerCase()])(pick(rand, [...capitals]));
-    for (const char of pair) {
+    const capital = ALPHABET[i % ALPHABET.length];
+    for (const char of [capital, capital.toLowerCase()]) {
       sorts.push({ x: round(x), size, heavy, char });
       x += width + 1;
     }
-    x += 16 + rand() * 14;
+    x += 8 + rand() * 8;
   }
   return sorts;
 }
+
+/** Baseline for the type, leaving room for g, j, p, q and y to hang below. */
+export const TYPE_BASELINE = 31;
 
 export type FilmIcon = "note" | "camera" | "ball" | "question";
 

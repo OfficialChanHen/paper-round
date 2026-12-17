@@ -46,10 +46,10 @@ test("a row shows its checkbox, then the game's icon, then its name", async ({ p
   expect(icon!.x).toBeLessThan(name!.x);
 });
 
-test("each section header carries its own drawing, and rows carry none", async ({ page }) => {
+test("each section title carries its own drawing, and rows carry none", async ({ page }) => {
   await visitAs(page, {});
   for (const kind of ["trivia", "words", "logic", "geography"]) {
-    await expect(page.locator(`.section-band [data-section-art="${kind}"]`)).toHaveCount(1);
+    await expect(page.locator(`h2 [data-section-art="${kind}"]`)).toHaveCount(1);
   }
   await expect(page.locator("article svg[data-section-art]")).toHaveCount(0);
 });

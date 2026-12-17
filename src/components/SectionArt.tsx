@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Category } from "@/data/games";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, hangingArt, routeArt, typeArt, type FilmIcon } from "@/lib/section-art";
+import { ART_HEIGHT, ART_WIDTH, FRAME, TYPE_BASELINE, filmArt, hangingArt, routeArt, typeArt, type FilmIcon } from "@/lib/section-art";
 
 const route = routeArt();
 const hanging = hangingArt();
@@ -60,7 +60,7 @@ function Type() {
       className={`art-drop ${s.heavy ? "font-display" : "font-sans"}`}
       style={delay(s.x)}
       x={s.x}
-      y={ART_HEIGHT - 3}
+      y={TYPE_BASELINE}
       fill="currentColor"
       fontSize={s.size}
       fontWeight={s.heavy ? 900 : 400}

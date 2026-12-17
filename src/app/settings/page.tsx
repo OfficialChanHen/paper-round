@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AppearancePicker } from "@/components/AppearancePicker";
 import { ClearScores } from "@/components/ClearScores";
 import { HiddenGames } from "@/components/HiddenGames";
+import { HomeScreenHelp } from "@/components/HomeScreenHelp";
 import { LayoutPicker } from "@/components/LayoutPicker";
 import { PageHeading } from "@/components/PageHeading";
 
@@ -17,6 +18,7 @@ export default function SettingsPage() {
       <AppearancePicker />
       <LayoutPicker />
       <HiddenGames />
+      <HomeScreenHelp />
       <ClearScores />
     </div>
   );

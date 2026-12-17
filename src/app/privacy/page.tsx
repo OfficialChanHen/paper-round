@@ -19,7 +19,8 @@ export default function PrivacyPage() {
       <p>
         Features that remember your choices, such as which games you&rsquo;ve played today and
         your favorites, hidden games, layout and appearance, save them in your browser&rsquo;s local
-        storage. That data stays on your
+        storage. On phones, it also notes when it last showed how to add Paper Round to your home
+        screen, so that tip appears at most twice. That data stays on your
         device and is never sent to a server. Clearing your browser data for this site removes it.
       </p>
       <p>
