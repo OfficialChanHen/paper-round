@@ -1,0 +1,164 @@
+"use client";
+
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import type { Category } from "@/data/games";
+import { prefersReducedMotion } from "@/lib/motion";
+import { ART_HEIGHT, ART_WIDTH, FRAME, filmArt, hangingArt, routeArt, typeArt, type FilmIcon } from "@/lib/section-art";
+
+const route = routeArt();
+const hanging = hangingArt();
+const type = typeArt();
+const film = filmArt();
+
+/** Each part starts its entrance a little later the further right it sits. */
+const delay = (x: number) => ({ "--delay": `${Math.round((x / ART_WIDTH) * 260)}ms` }) as CSSProperties;
+
+function Route() {
+  return (
+    <>
+      <polyline
+        className="art-draw"
+        pathLength={1}
+        points={route.map((s) => `${s.x},${s.y}`).join(" ")}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {route.map((s) => (
+        <circle
+          key={s.x}
+          className="art-pop"
+          style={{ ...delay(s.x), transformOrigin: `${s.x}px ${s.y}px` }}
+          cx={s.x}
+          cy={s.y}
+          r={s.city ? 4.5 : 2.5}
+          fill={s.city ? "var(--paper)" : "currentColor"}
+          stroke="currentColor"
+          strokeWidth={s.city ? 2 : 0}
+        />
+      ))}
+    </>
+  );
+}
+
+function Hanging() {
+  return hanging.map((h) => (
+    <g key={h.x} className="art-swing" style={{ ...delay(h.x), transformOrigin: `${h.x}px 0px` }}>
+      <line x1={h.x} x2={h.x} y1={0} y2={h.length} stroke="currentColor" strokeWidth="1" />
+      <text x={h.x} y={h.length + 15} textAnchor="middle" fill="currentColor" className="font-display" fontSize="17" fontWeight="900">
+        {h.glyph}
+      </text>
+    </g>
+  ));
+}
+
+function Type() {
+  return type.map((s) => (
+    <text
+      key={s.x}
+      className={`art-drop ${s.heavy ? "font-display" : "font-sans"}`}
+      style={delay(s.x)}
+      x={s.x}
+      y={ART_HEIGHT - 3}
+      fill="currentColor"
+      fontSize={s.size}
+      fontWeight={s.heavy ? 900 : 400}
+    >
+      {s.char}
+    </text>
+  ));
+}
+
+const pictures: Record<FilmIcon, React.ReactNode> = {
+  note: (
+    <>
+      <path d="M6 12 V3.5 L13 2 V10" />
+      <circle cx="4.4" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="11.4" cy="10" r="1.8" fill="currentColor" />
+    </>
+  ),
+  camera: (
+    <>
+      <rect x="2" y="5" width="12" height="8" rx="1" />
+      <circle cx="8" cy="9" r="2.4" />
+      <path d="M5.5 5 L6.6 3 H9.4 L10.5 5" />
+    </>
+  ),
+  ball: (
+    <>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M2.5 8 H13.5 M8 2.5 V13.5 M4 4 Q8 8 4 12 M12 4 Q8 8 12 12" />
+    </>
+  ),
+  question: (
+    <>
+      <path d="M5.5 6 A2.5 2.5 0 1 1 9 8.3 C8.2 8.7 8 9.3 8 10" />
+      <circle cx="8" cy="12.6" r="0.9" fill="currentColor" />
+    </>
+  ),
+};
+
+function Film() {
+  return (
+    <g className="art-advance">
+      <rect x={-FRAME} y="3" width={ART_WIDTH + FRAME * 2} height="34" fill="currentColor" />
+      {Array.from({ length: (ART_WIDTH + FRAME * 2) / 8 }, (_, i) => -FRAME + i * 8 + 2).map((x) => (
+        <g key={x} fill="var(--paper)">
+          <rect x={x} y="6" width="4" height="3" rx="0.5" />
+          <rect x={x} y="31" width="4" height="3" rx="0.5" />
+        </g>
+      ))}
+      {[{ x: -FRAME, icon: film.at(-1)!.icon }, ...film].map((f) => (
+        <g key={f.x}>
+          <rect x={f.x + 4} y="11.5" width={FRAME - 8} height="17" fill="var(--paper)" />
+          <g transform={`translate(${f.x + FRAME / 2 - 7} 13) scale(0.875)`} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            {pictures[f.icon]}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const art: Record<Category, () => React.ReactNode> = { geography: Route, logic: Hanging, words: Type, trivia: Film };
+
+interface SectionArtProps {
+  kind: Category;
+  className?: string;
+  /** Moves once when it first scrolls into view. The faint copy behind the title stays still. */
+  animate?: boolean;
+}
+
+export function SectionArt({ kind, className = "", animate = false }: SectionArtProps) {
+  const ref = useRef<SVGSVGElement>(null);
+  const Art = art[kind];
+
+  // Set before paint so the drawing never shows finished and then restarts.
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!animate || !svg || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    svg.dataset.art = "waiting";
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      svg.dataset.art = "play";
+      observer.disconnect();
+    }, { threshold: 0.6 });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [animate]);
+
+  return (
+    <svg
+      ref={ref}
+      viewBox={`0 0 ${ART_WIDTH} ${ART_HEIGHT}`}
+      preserveAspectRatio="xMinYMid slice"
+      aria-hidden="true"
+      focusable="false"
+      data-section-art={animate ? kind : undefined}
+      className={`block w-full overflow-hidden ${className}`}
+    >
+      <Art />
+    </svg>
+  );
+}

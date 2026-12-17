@@ -8,7 +8,8 @@ import { GameRow } from "@/components/GameRow";
 import { PaperArt } from "@/components/PaperArt";
 import { PlayPrompt } from "@/components/PlayPrompt";
 import { usePasteDesk } from "@/components/PasteDesk";
-import { categories, games, type Game, type Pattern } from "@/data/games";
+import { SectionArt } from "@/components/SectionArt";
+import { categories, games, type Category, type Game } from "@/data/games";
 import { site } from "@/data/site";
 import { roundProgress, toggleFavorite, togglePlayed } from "@/lib/daily-state";
 import { loadMotion, motionIfReady, prefersReducedMotion, type FlipState } from "@/lib/motion";
@@ -24,7 +25,8 @@ const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items
 interface Section {
   id: string;
   title: string;
-  pattern?: Pattern;
+  /** Favorites mixes categories, so it has no drawing. */
+  kind?: Category;
   games: Game[];
 }
 
@@ -78,7 +80,7 @@ export function GameBoard() {
     ...categories.map((c) => ({
       id: c.id,
       title: c.label,
-      pattern: c.pattern,
+      kind: c.id,
       games: visible.filter((g) => g.category === c.id && !favorites.has(g.slug)),
     })),
   ].filter((section) => section.games.length > 0);
@@ -319,17 +321,22 @@ export function GameBoard() {
       )}
 
       {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 sm:mt-12">
+        <section key={section.id} aria-labelledby={`sec-${section.id}`} className="mt-6 max-[359px]:mt-4 sm:mt-12">
           <h2
             id={`sec-${section.id}`}
-            className="flex items-baseline gap-3 pb-2 font-display text-3xl font-black sm:text-4xl"
+            className="relative isolate flex items-baseline gap-3 pb-2 font-display text-3xl font-black sm:text-4xl"
           >
+            {section.kind && (
+              <SectionArt kind={section.kind} className="section-backdrop absolute inset-x-0 bottom-0 -z-10 h-16 sm:h-24" />
+            )}
             <span className="section-title">{section.title}</span>
             <span className="ml-auto font-sans text-base font-bold whitespace-nowrap text-ink-soft">
               {section.games.length} {section.games.length === 1 ? "game" : "games"}
             </span>
           </h2>
-          <div aria-hidden="true" className={`section-band mb-2 sm:mb-5${section.pattern ? ` screen tile-${section.pattern}` : ""}`} />
+          <div className="section-band mb-2 sm:mb-5">
+            {section.kind && <SectionArt kind={section.kind} animate className="h-9 max-[359px]:h-6 sm:h-10" />}
+          </div>
           <ul className={view === "list" ? "flex flex-col" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
             {section.games.map((game) => {
               const props = {

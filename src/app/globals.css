@@ -91,28 +91,6 @@ body {
   background: linear-gradient(to top left, var(--paper) 50%, var(--control) 50%);
 }
 
-/* Each category's print texture, shown on its section header. */
-.tile-dots {
-  background-image: radial-gradient(circle, var(--dot) 0 1.4px, transparent 1.8px);
-  background-size: 6px 6px;
-}
-
-.tile-lines {
-  background-image: repeating-linear-gradient(var(--dot) 0 1.5px, transparent 1.5px 5px);
-}
-
-.tile-grid {
-  background-image:
-    linear-gradient(var(--dot) 1px, transparent 1px),
-    linear-gradient(90deg, var(--dot) 1px, transparent 1px);
-  background-size: 6px 6px;
-}
-
-.tile-waves {
-  background-image: radial-gradient(circle at 50% 100%, transparent 0 3.3px, var(--dot) 3.5px 4.8px, transparent 5px);
-  background-size: 10px 6px;
-}
-
 .check,
 .radio {
   appearance: none;
@@ -525,18 +503,89 @@ body {
   white-space: nowrap;
 }
 
-.screen {
-  --dot: color-mix(in srgb, currentColor 62%, transparent);
-}
-
 .section-band {
-  height: 0.75rem;
   border-top: 4px solid currentColor;
 }
 
-@media (min-width: 40rem) {
-  .section-band {
-    height: 1.25rem;
+/* The same drawing, enlarged and faint, behind the section title. */
+.section-backdrop {
+  opacity: 0.07;
+}
+
+/* Each drawing plays once as its section scrolls into view, a little later the further right. */
+.art-draw {
+  stroke-dasharray: 1;
+}
+
+.art-pop,
+.art-swing,
+.art-drop {
+  transform-box: view-box;
+}
+
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes art-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes art-swing {
+  0% {
+    transform: rotate(20deg);
+  }
+  40% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes art-drop {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+@keyframes art-advance {
+  from {
+    transform: translateX(-48px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-art] .art-draw {
+    animation: art-draw 420ms ease-out both;
+  }
+
+  [data-art] .art-pop {
+    animation: art-pop 220ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--delay) both;
+  }
+
+  [data-art] .art-swing {
+    animation: art-swing 520ms ease-out var(--delay) both;
+  }
+
+  [data-art] .art-drop {
+    animation: art-drop 240ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--delay) both;
+  }
+
+  [data-art] .art-advance {
+    animation: art-advance 360ms steps(3, end) both;
+  }
+
+  [data-art="waiting"] * {
+    animation-play-state: paused !important;
   }
 }
 
@@ -573,6 +622,3 @@ html[data-returning] .paper-body[data-loading] {
   position: relative;
 }
 
-.section-band:not(.screen) {
-  height: 0;
-}

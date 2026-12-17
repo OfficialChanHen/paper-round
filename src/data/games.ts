@@ -47,14 +47,11 @@ export interface Game {
   lastVerified: string;
 }
 
-/** Each category's print texture: halftone photos, ruled lines, graph paper and map contours. */
-export type Pattern = "dots" | "lines" | "grid" | "waves";
-
-export const categories: { id: Category; label: string; pattern: Pattern }[] = [
-  { id: "trivia", label: "Trivia and media", pattern: "dots" },
-  { id: "words", label: "Words", pattern: "lines" },
-  { id: "logic", label: "Logic and numbers", pattern: "grid" },
-  { id: "geography", label: "Geography", pattern: "waves" },
+export const categories: { id: Category; label: string }[] = [
+  { id: "trivia", label: "Trivia and media" },
+  { id: "words", label: "Words" },
+  { id: "logic", label: "Logic and numbers" },
+  { id: "geography", label: "Geography" },
 ];
 
 const verified = "2026-12-14";

@@ -46,8 +46,27 @@ test("a row shows its checkbox, then the game's icon, then its name", async ({ p
   expect(icon!.x).toBeLessThan(name!.x);
 });
 
-test("categories are marked once, on their section header", async ({ page }) => {
+test("each section header carries its own drawing, and rows carry none", async ({ page }) => {
   await visitAs(page, {});
-  await expect(page.locator(".section-band.screen")).toHaveCount(4);
-  await expect(page.locator("main [class*='tile-']:not(.section-band)")).toHaveCount(0);
+  for (const kind of ["trivia", "words", "logic", "geography"]) {
+    await expect(page.locator(`.section-band [data-section-art="${kind}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator("article svg[data-section-art]")).toHaveCount(0);
+});
+
+test("a section's drawing plays once it scrolls into view", async ({ page }) => {
+  await visitAs(page, {});
+  const art = page.locator('[data-section-art="geography"]');
+  await expect(art).toHaveAttribute("data-art", "waiting");
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toHaveAttribute("data-art", "play");
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" } as object);
+
+  test("section drawings stay still", async ({ page }) => {
+    await visitAs(page, {});
+    await expect(page.locator('[data-section-art="geography"]')).not.toHaveAttribute("data-art", /./);
+  });
 });
