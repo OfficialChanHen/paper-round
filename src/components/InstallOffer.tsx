@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { InstallIllustration } from "@/components/InstallIllustration";
 import { InstallSteps } from "@/components/InstallSteps";
+import { isStandalone } from "@/lib/app-mode";
 import { noOffers, parseInstallMemory, platformOf, recordOffer, shouldOffer, type InstallMemory, type InstallPlatform } from "@/lib/install-prompt";
 
 const KEY = "paper-round:install:v1";
@@ -39,8 +40,6 @@ if (typeof window !== "undefined") {
 }
 
 const isPhone = () => matchMedia("(pointer: coarse)").matches && matchMedia("(max-width: 1024px)").matches;
-const isStandalone = () =>
-  matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Waits for other prompts and dialogs to close, so the offer never stacks on top of them. */
 const busy = () => document.querySelector("dialog[open], .play-prompt") !== null;

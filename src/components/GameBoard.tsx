@@ -179,7 +179,7 @@ export function GameBoard() {
   const total = progress?.total ?? shown.length;
 
   return (
-    <div data-board={entered ? "ready" : "pending"}>
+    <div id="games" data-board={entered ? "ready" : "pending"}>
       <div data-reveal-group className={`flex flex-col gap-6 pt-4 pb-3 sm:pt-10 sm:pb-10 sm:flex-row sm:items-end sm:justify-between ${playedCount === 0 ? "max-sm:hidden" : ""}`}>
         <div className={`w-full max-w-md ${saved ? "" : "invisible"}`}>
           <p className="text-sm text-ink-soft sm:text-lg" aria-live="polite">

@@ -3,6 +3,8 @@ import {
   forToday,
   roundProgress,
   setView,
+  setAppBar,
+  showsAppBar,
   toggleHidden,
   localDay,
   msUntilMidnight,
@@ -103,6 +105,20 @@ describe("toggleHidden", () => {
 describe("setView", () => {
   it("switches the layout", () => {
     expect(setView(empty, "list").view).toBe("list");
+  });
+});
+
+describe("app bar preference", () => {
+  it("is on unless turned off, and survives odd saved values", () => {
+    expect(showsAppBar(parseSaved(null))).toBe(true);
+    expect(showsAppBar(parseSaved(JSON.stringify({ appBar: "no" })))).toBe(true);
+    expect(showsAppBar(parseSaved(JSON.stringify({ appBar: false })))).toBe(false);
+  });
+
+  it("turns off and back on", () => {
+    const off = setAppBar(empty, false);
+    expect(showsAppBar(off)).toBe(false);
+    expect(showsAppBar(setAppBar(off, true))).toBe(true);
   });
 });
 

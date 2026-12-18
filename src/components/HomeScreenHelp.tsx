@@ -1,3 +1,4 @@
+import { AppBarToggle } from "@/components/AppBarToggle";
 import { InstallSteps } from "@/components/InstallSteps";
 
 export function HomeScreenHelp() {
@@ -14,6 +15,7 @@ export function HomeScreenHelp() {
           <InstallSteps platform="android" />
         </div>
       </div>
+      <AppBarToggle />
     </section>
   );
 }

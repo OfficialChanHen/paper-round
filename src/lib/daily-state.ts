@@ -6,6 +6,8 @@ export interface SavedState {
   favorites: string[];
   hidden: string[];
   view: View | null;
+  /** Saved only once turned off; the home-screen app shows its bar by default. */
+  appBar?: false;
 }
 
 export function localDay(date: Date): string {
@@ -35,6 +37,7 @@ export function parseSaved(raw: string | null): SavedState {
     favorites: strings(data.favorites),
     hidden: strings(data.hidden),
     view: data.view === "list" || data.view === "cards" ? data.view : null,
+    ...(data.appBar === false ? { appBar: false as const } : {}),
   };
 }
 
@@ -60,6 +63,14 @@ export function toggleHidden(state: SavedState, slug: string): SavedState {
 
 export function setView(state: SavedState, view: View): SavedState {
   return { ...state, view };
+}
+
+export const showsAppBar = (state: SavedState) => state.appBar !== false;
+
+export function setAppBar(state: SavedState, on: boolean): SavedState {
+  const rest = { ...state };
+  delete rest.appBar;
+  return on ? rest : { ...rest, appBar: false };
 }
 
 export function roundProgress(state: SavedState, slugs: string[]) {
