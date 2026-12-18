@@ -28,6 +28,21 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`with motion on, the front page has no accessibility violations once everything has faded in (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+    await visitAs(page, {});
+    for (let y = 0; y < (await page.evaluate(() => document.body.scrollHeight)); y += 400) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(60);
+    }
+    // Groups hidden on this width (like the phone's progress row before a first tick) never need to fade in.
+    await expect.poll(() => page.locator("[data-reveal]").evaluateAll((els) => els.filter((el) => el.getClientRects().length > 0).length)).toBe(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  });
+}
+
 test("a chosen theme is kept on the next visit", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("radio", { name: /^Dark/ }).check();
