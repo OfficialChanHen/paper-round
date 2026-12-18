@@ -12,7 +12,7 @@ let loading: Promise<Motion> | null = null;
 let loaded: Motion | null = null;
 
 export function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
 }
 
 export function loadMotion(): Promise<Motion> {

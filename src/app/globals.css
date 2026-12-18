@@ -1008,3 +1008,32 @@ html[data-app-bar="solid"] body {
 [aria-checked="true"] > .switch-track > .switch-knob {
   transform: translateX(20px);
 }
+
+/* Accessibility choices from Settings, set on <html> before first paint. */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-text="large"] {
+  font-size: 118.75%;
+}
+
+html[data-contrast="more"] {
+  --ink-soft: var(--ink);
+  --rule: light-dark(#7a859b, #6b7a96);
+  --control: var(--ink);
+}
+
+html[data-contrast="more"] .newspaper {
+  --ink-soft: var(--ink);
+  --rule: #6d7789;
+  --control: var(--ink);
+}
+
+html[data-contrast="more"] .section-backdrop {
+  opacity: 0.16;
+}

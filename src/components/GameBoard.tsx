@@ -214,8 +214,8 @@ export function GameBoard() {
       </div>
 
       <div data-reveal-group className={`flex flex-col gap-3 sm:mt-0 sm:gap-4 sm:border-y sm:border-rule sm:py-5 lg:flex-row lg:items-center ${playedCount === 0 ? "mt-5" : ""}`}>
-        <div className="flex gap-2 lg:w-80">
-          <div role="search" className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap gap-2 lg:w-80">
+          <div role="search" className="relative min-w-28 flex-1">
             <label htmlFor="game-search" className="sr-only">
               Search games
             </label>

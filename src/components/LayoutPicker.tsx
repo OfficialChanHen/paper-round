@@ -19,8 +19,8 @@ const icon = (rows: boolean) => (
 );
 
 const options: { value: View; label: string; detail: string; visual: React.ReactNode }[] = [
-  { value: "cards", label: "Cards", detail: "Newspaper columns", visual: icon(false) },
   { value: "list", label: "Compact list", detail: "One line per game", visual: icon(true) },
+  { value: "cards", label: "Cards", detail: "Newspaper columns", visual: icon(false) },
 ];
 
 export function LayoutPicker() {

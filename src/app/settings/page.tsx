@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccessibilitySettings } from "@/components/AccessibilitySettings";
 import { AppearancePicker } from "@/components/AppearancePicker";
 import { ClearScores } from "@/components/ClearScores";
 import { HiddenGames } from "@/components/HiddenGames";
@@ -17,6 +18,7 @@ export default function SettingsPage() {
       <PageHeading>Settings</PageHeading>
       <AppearancePicker />
       <LayoutPicker />
+      <AccessibilitySettings />
       <HiddenGames />
       <HomeScreenHelp />
       <ClearScores />

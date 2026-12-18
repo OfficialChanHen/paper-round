@@ -126,7 +126,7 @@ export function FrontPage() {
         data-special={complete ? "" : undefined}
         data-folded={newcomer || unfolded ? undefined : records.length ? "" : "phone"}
         className="newspaper px-5 pt-4 pb-5 sm:px-10 sm:pt-8 sm:pb-9">
-        <h1 className="text-center font-display pb-[0.08em] text-[clamp(2.5rem,12.4vw,7.5rem)] font-black leading-[0.95] whitespace-nowrap">
+        <h1 className="text-center font-display pb-[0.08em] text-[clamp(36px,12.4vw,7.5rem)] font-black leading-[0.95] whitespace-nowrap">
           The Daily Round
         </h1>
         <div data-loading={filed ? undefined : ""} data-fold={fold} className="paper-body">
