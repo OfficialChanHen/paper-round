@@ -63,6 +63,28 @@ test.describe("in the iPhone home-screen app", () => {
     await expect(bar(page).getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
   });
 
+  test("prompts that sit at the foot of the screen rise above the bar", async ({ page, context }) => {
+    await asHomeScreenApp(page, "ios");
+    await visitAs(page, {});
+    const popup = context.waitForEvent("page");
+    await page.getByRole("link", { name: /^Play Wordle/ }).click();
+    await (await popup).close();
+    for (const state of ["hidden", "visible"]) {
+      await page.evaluate((state) => {
+        Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, state);
+    }
+    const prompt = page.getByRole("region", { name: "Mark as played" });
+    await expect(prompt).toBeVisible();
+    const [promptBottom, barTop] = await Promise.all([
+      prompt.evaluate((el) => el.getBoundingClientRect().bottom),
+      bar(page).evaluate((el) => el.getBoundingClientRect().top),
+    ]);
+    expect(promptBottom).toBeLessThanOrEqual(barTop);
+    await prompt.getByRole("button", { name: "Paste score" }).click({ trial: true });
+  });
+
   test("the bar can be turned off in Settings, and stays off", async ({ page }) => {
     await asHomeScreenApp(page, "ios");
     await page.goto("/settings");

@@ -942,12 +942,22 @@ html[data-returning] .paper-body[data-loading] {
   background: var(--cobalt-wash);
 }
 
-html[data-app-bar="glass"] body {
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+/* Room the bar takes at the foot of the screen, plus a small gap: the page pads by it and foot prompts sit above it. */
+html[data-app-bar="glass"] {
+  --app-bar-space: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
-html[data-app-bar="solid"] body {
-  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+html[data-app-bar="solid"] {
+  --app-bar-space: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-app-bar] body {
+  padding-bottom: var(--app-bar-space);
+}
+
+html[data-app-bar] .play-prompt {
+  bottom: var(--app-bar-space);
+  padding-bottom: 1rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
